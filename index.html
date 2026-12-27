@@ -485,7 +485,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     CAMPOS = lista(c.campos).filter((x) => x.nombre).map((x) => ({ nombre: String(x.nombre), tipo: ['texto', 'si_no', 'opciones'].includes(x.tipo) ? x.tipo : 'texto', opciones: lista(x.opciones).map(String), obligatorio: !!x.obligatorio })).filter((x) => x.tipo !== 'opciones' || x.opciones.length);
     ANUNCIO = typeof c.anuncio === 'string' ? c.anuncio.trim() : '';
     MS_CLIENT = typeof c.msClientId === 'string' ? c.msClientId.trim() : '';
-    MS_TENANT = ['common', 'consumers', 'organizations'].includes(c.msTenant) ? c.msTenant : 'common';
+    MS_TENANT = typeof c.msTenant === 'string' && (['common', 'consumers', 'organizations'].includes(c.msTenant) || /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(c.msTenant)) ? c.msTenant : 'common';
     pintarBotonOD();
     const e = lista(c.estados).filter((x) => x.n).map((x) => ({ c: String(x.c || ''), n: String(x.n) }));
     if (e.length && nuevo) ESTADOS = e;
