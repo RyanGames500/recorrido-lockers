@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lockers">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Recorrido de Lockers</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--fondo:#f1f5f9;--card:#fff;--linea:#e2e8f0;--texto:#0f172a;--suave:#64748b;--osc:#0f172a;--acento:#f59e0b;--rojo:#dc2626}
+html,body{height:100%}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--fondo);color:var(--texto);font-size:15px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.hidden{display:none !important}
+#app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+header{background:var(--osc);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;position:sticky;top:0;z-index:5}
+.cab{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.cab h1{font-size:17px;font-weight:800}
+.cab .sub{font-size:12px;color:#94a3b8;margin-top:2px}
+.reloj{text-align:right;flex:none}
+.reloj b{font-size:21px;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.reloj div{font-size:11px;color:#94a3b8}
+.turno-tag{display:inline-block;margin-top:8px;background:var(--acento);color:var(--osc);font-weight:800;font-size:12px;padding:3px 10px;border-radius:999px}
+main{flex:1;padding:14px 14px 100px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--linea);border-radius:14px;padding:12px}
+.tit{font-size:12px;font-weight:800;color:var(--suave);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid #cbd5e1;border-radius:10px;padding:9px 11px;font-size:14px;font-weight:700;color:#334155;background:#fff}
+.chip.on{background:var(--osc);color:#fff;border-color:var(--osc)}
+.campo{width:100%;border:1.5px solid #cbd5e1;border-radius:10px;padding:11px 12px;font-size:16px;background:#fff;outline:none}
+.campo:focus{border-color:var(--osc)}
+.campo.grande{font-size:28px;font-weight:800;text-align:center;letter-spacing:2px}
+textarea.campo{resize:vertical;min-height:80px}
+.boton{display:block;width:100%;background:var(--acento);color:var(--osc);font-weight:800;text-align:center;padding:14px;border-radius:12px;font-size:16px}
+.boton.osc{background:var(--osc);color:#fff}
+.boton.claro{background:#fff;border:1.5px solid #cbd5e1;color:var(--osc)}
+.boton.peq{display:inline-block;width:auto;padding:8px 12px;font-size:13px;border-radius:10px}
+.boton:disabled{opacity:.45}
+.nota-ant{background:#fffbeb;border:1px solid #fcd34d;border-radius:12px;padding:10px 12px;font-size:14px;color:#78350f;white-space:pre-wrap}
+.nota-ant b{display:block;margin-bottom:3px}
+.ayuda{font-size:12px;color:var(--suave);margin-top:6px}
+.fotos{display:flex;flex-wrap:wrap;gap:8px}
+.foto{width:76px;height:76px;border-radius:10px;overflow:hidden;position:relative;background:#cbd5e1;flex:none}
+.foto img{width:100%;height:100%;object-fit:cover;display:block}
+.foto button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:rgba(15,23,42,.75);color:#fff;font-size:12px}
+.foto span{position:absolute;bottom:0;left:0;right:0;font-size:9px;color:#fff;font-weight:700;background:rgba(15,23,42,.6);padding:2px 4px}
+.mas{width:76px;height:76px;border-radius:10px;border:2px dashed #94a3b8;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:11px;color:#475569;font-weight:700;background:#fff}
+.mas b{font-size:22px}
+.lista .fila{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f1f5f9}
+.lista .fila:last-child{border-bottom:0}
+.num{font-weight:800;font-size:17px;min-width:52px}
+.ests{display:flex;flex-wrap:wrap;gap:4px;flex:1;min-width:0}
+.est{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.e0{background:#ffedd5;color:#c2410c}.e1{background:#fee2e2;color:#b91c1c}.e2{background:#fef3c7;color:#a16207}.e3{background:#e0e7ff;color:#4338ca}.e4{background:#fce7f3;color:#be185d}.e5{background:#fee2e2;color:#991b1b}.e6{background:#dbeafe;color:#1d4ed8}.e7{background:#f3e8ff;color:#7e22ce}.e8{background:#dcfce7;color:#15803d}.e9{background:#e2e8f0;color:#334155}
+.anuncio{margin:12px 14px 0;background:#0f172a;color:#fde68a;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;white-space:pre-wrap}
+.anuncio b{color:#f59e0b}
+.cx{margin-bottom:12px}
+.cx:last-child{margin-bottom:0}
+.cx .tit{margin-bottom:6px}
+.cx .ob{color:#dc2626}
+.extra{font-size:12.5px;color:#334155;margin-top:4px}
+.chip .cod{display:inline-block;background:#e2e8f0;color:#0f172a;border-radius:6px;padding:1px 6px;margin-right:6px;font-size:12px}
+.chip.on .cod{background:#f59e0b}
+.chip-turno{display:flex;flex-direction:column;align-items:center;min-width:86px;padding:8px 14px}
+.chip-turno b{font-size:20px;line-height:1.1}
+.chip-turno small{font-size:12px;font-weight:600;opacity:.75}
+.est-fila{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f1f5f9}
+.est-fila .cod{min-width:40px;font-weight:800;flex:none !important}
+.est-fila span{flex:1}
+.est-fila button{width:30px;height:30px;border-radius:8px;background:#fee2e2;color:#b91c1c;font-weight:800}
+.est-add{display:flex;gap:6px}
+.est-add input{padding:10px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:15px;min-width:0}
+.ft{font-size:12px;color:var(--suave);flex:none}
+.acc{display:flex;gap:4px;flex:none}
+.acc button{width:32px;height:32px;border-radius:8px;background:#f1f5f9;font-size:14px}
+.res{display:flex;gap:8px}
+.res div{flex:1;background:#fff;border:1px solid var(--linea);border-radius:12px;padding:10px 6px;text-align:center}
+.res b{font-size:22px;display:block}
+.res span{font-size:11px;color:var(--suave)}
+.vacio{text-align:center;color:var(--suave);font-size:14px;padding:22px 10px}
+.fila-btn{display:flex;gap:8px}
+.fila-btn>*{flex:1}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--linea);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav div{display:flex;max-width:560px;width:100%}
+nav button{flex:1;padding:12px 0 11px;font-size:12px;font-weight:700;color:#94a3b8}
+nav button.on{color:var(--osc)}
+nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
+.rec{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #f1f5f9;width:100%;text-align:left}
+.rec:last-child{border-bottom:0}
+.rec .f{font-weight:800;font-size:14px}
+.rec .d{font-size:12px;color:var(--suave)}
+.rec .lado{margin-left:auto;text-align:right;font-size:12px;color:var(--suave);flex:none}
+.etq{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#dcfce7;color:#15803d}
+.etq.pend{background:#fee2e2;color:#b91c1c}
+.hist-item{padding:10px 0;border-bottom:1px solid #f1f5f9}
+.hist-item:last-child{border-bottom:0}
+.hist-item .d{font-size:12px;color:var(--suave);margin:3px 0 6px}
+.hist-item .nt{font-size:13px;margin-top:4px}
+.mini{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.mini img{width:54px;height:54px;object-fit:cover;border-radius:8px}
+#visor{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
+#visor img{max-width:100%;max-height:100%;border-radius:8px}
+#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--osc);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;z-index:30;max-width:90%;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:25;display:flex;align-items:flex-end;justify-content:center}
+.modal .caja{background:#fff;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:560px;display:flex;flex-direction:column;gap:10px}
+.modal h3{font-size:17px}
+.modal p{font-size:14px;color:#334155}
+.pasos{font-size:14px;color:#334155;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.cargando{opacity:.6;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="cab">
+      <div>
+        <h1 id="cab-tit">Recorrido de Lockers</h1>
+        <div class="sub" id="cab-sub">Seguridad</div>
+      </div>
+      <div class="reloj"><b id="hora">--:--:--</b><div id="fecha"></div></div>
+    </div>
+    <span class="turno-tag" id="cab-turno"></span>
+  </header>
+
+  <div id="anuncio" class="anuncio hidden"></div>
+  <main id="v-inicio">
+    <div id="nota-anterior" class="nota-ant hidden"></div>
+    <div class="card">
+      <div class="tit">¿Quién hace el recorrido?</div>
+      <input id="in-oficial" class="campo" placeholder="Nombre del oficial" maxlength="40" list="lista-oficiales" autocomplete="off">
+      <datalist id="lista-oficiales"></datalist>
+    </div>
+    <div class="card">
+      <div class="tit">Turno</div>
+      <div class="chips" id="chips-turno"></div>
+      <div class="ayuda" id="ayuda-turnos">Se escoge solo según la hora. Si hace falta, tocá otro.</div>
+    </div>
+    <button class="boton" id="btn-empezar" type="button">Empezar recorrido</button>
+    <button class="boton claro" id="btn-estados" type="button">⚙️ Editar estados y códigos</button>
+  </main>
+
+  <main id="v-recorrido" class="hidden">
+    <div class="card">
+      <div class="tit">Número de locker</div>
+      <input id="in-locker" class="campo grande" inputmode="numeric" maxlength="8" placeholder="000" autocomplete="off">
+      <div class="ayuda hidden" id="aviso-repetido"></div>
+    </div>
+    <div class="card">
+      <div class="tit">Estado</div>
+      <div class="chips" id="chips-estado"></div>
+      <div class="ayuda">Podés marcar más de uno.</div>
+    </div>
+    <div class="card hidden" id="card-campos"><div id="campos-extra"></div></div>
+    <div class="card">
+      <div class="tit">Fotos</div>
+      <div class="fotos" id="fotos-locker"></div>
+      <input id="in-foto" type="file" accept="image/*" capture="environment" class="hidden">
+      <input id="in-foto-galeria" type="file" accept="image/*" multiple class="hidden">
+      <button class="boton claro peq" id="btn-galeria" type="button" style="margin-top:8px">Elegir de la galería</button>
+    </div>
+    <input id="in-nota" class="campo" placeholder="Nota del locker (opcional)" maxlength="200">
+    <button class="boton osc" id="btn-guardar-locker" type="button">Guardar locker</button>
+    <button class="boton claro hidden" id="btn-cancelar-edicion" type="button">Cancelar cambios</button>
+
+    <div class="card">
+      <div class="tit" id="tit-anotados">Anotados en este recorrido</div>
+      <div class="lista" id="lista-anotados"></div>
+    </div>
+    <button class="boton" id="btn-ir-terminar" type="button">Terminar recorrido</button>
+    <button class="boton claro" id="btn-cancelar-rec" type="button">Cancelar recorrido</button>
+  </main>
+
+  <main id="v-terminar" class="hidden">
+    <div class="res">
+      <div><b id="r-lockers">0</b><span>Lockers</span></div>
+      <div><b id="r-fotos">0</b><span>Fotos</span></div>
+      <div><b id="r-pert">0</b><span>Con pertenencias</span></div>
+    </div>
+    <div class="card"><div class="lista" id="lista-resumen"></div></div>
+    <div class="card">
+      <div class="tit">Observaciones para el siguiente turno</div>
+      <textarea id="in-obs" class="campo" maxlength="1000" placeholder="Ej: El 245 se reportó a supervisión..."></textarea>
+    </div>
+    <button class="boton" id="btn-finalizar" type="button">Terminar y subir</button>
+    <button class="boton claro" id="btn-volver-rec" type="button">Volver al recorrido</button>
+  </main>
+
+  <main id="v-buscar" class="hidden">
+    <div class="card">
+      <div class="tit">Buscar un locker</div>
+      <input id="in-buscar" class="campo grande" inputmode="numeric" maxlength="8" placeholder="000" autocomplete="off">
+    </div>
+    <div class="card"><div id="res-buscar"><div class="vacio">Escribí un número de locker para ver todo lo que se ha anotado de él.</div></div></div>
+  </main>
+
+  <main id="v-historial" class="hidden">
+    <div class="card">
+      <div class="tit">Recorridos anteriores</div>
+      <div id="lista-historial"></div>
+    </div>
+    <div class="ayuda" style="text-align:center">Las fotos se guardan en el cel 15 días. Después quedan solo en OneDrive, y aquí la miniatura y los datos.</div>
+  </main>
+
+  <main id="v-detalle" class="hidden">
+    <div class="card" id="det-cab"></div>
+    <div class="card"><div class="lista" id="det-lista"></div></div>
+    <div class="card" id="det-obs-card"><div class="tit">Observaciones para el siguiente turno</div><div id="det-obs" style="white-space:pre-wrap;font-size:14px"></div></div>
+    <button class="boton" id="btn-det-compartir" type="button">Subir otra vez a OneDrive</button>
+    <button class="boton claro" id="btn-det-volver" type="button">Volver</button>
+  </main>
+</div>
+
+<nav><div>
+  <button id="tab-recorrido" class="on" type="button"><i>📋</i>Recorrido</button>
+  <button id="tab-buscar" type="button"><i>🔎</i>Buscar locker</button>
+  <button id="tab-historial" type="button"><i>🗂️</i>Historial</button>
+</div></nav>
+
+<div id="visor" class="hidden"><img id="visor-img" alt=""></div>
+<div id="toast" class="hidden"></div>
+<div id="modal" class="modal hidden"><div class="caja" id="modal-caja"></div></div>
+
+<script>
+(function () {
+  const ESTADOS_BASE = [
+    { c: 'SC', n: 'Sin candado' },
+    { c: 'CD', n: 'Candado dañado' },
+    { c: 'CA', n: 'Candado abierto' },
+    { c: 'SM', n: 'Sin marchamo' },
+    { c: 'BD', n: 'Bisagra dañada' },
+    { c: '', n: 'Dañado' },
+    { c: '', n: 'Con marchamo' },
+    { c: '', n: 'Abierto con pertenencias' },
+    { c: '', n: 'Vacío' }
+  ];
+  let ESTADOS = ESTADOS_BASE.slice();
+  const CONFIG_URL = 'https://romanacontrol-default-rtdb.firebaseio.com/lockers/config.json';
+  const TURNOS_BASE = [
+    { nombre: 'A', parte: 'Mañana', inicio: 6 },
+    { nombre: 'B', parte: 'Tarde', inicio: 14 },
+    { nombre: 'C', parte: 'Noche', inicio: 22 }
+  ];
+  function horaTexto(h) { const ap = h < 12 ? 'AM' : 'PM'; const x = h % 12 === 0 ? 12 : h % 12; return `${x} ${ap}`; }
+  function turnosDe(lista) {
+    const l = lista.slice().sort((a, b) => a.inicio - b.inicio);
+    return l.map((t, i) => ({ id: 't' + i, nombre: t.nombre, parte: t.parte || '', inicio: t.inicio, horas: `${horaTexto(t.inicio)} – ${horaTexto(l[(i + 1) % l.length].inicio)}`, corto: t.nombre }));
+  }
+  let TURNOS = turnosDe(TURNOS_BASE);
+  let CAMPOS = [];
+  let ANUNCIO = '';
+  let camposVal = {};
+  const DIAS_FOTOS = 15;
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+  const $ = (id) => document.getElementById(id);
+
+  let db = null;
+  let actual = null;
+  let turnoElegido = null;
+  let estadosSel = [];
+  let fotosTemp = [];
+  let editando = null;
+  let vista = 'inicio';
+  let detalleId = null;
+  const urls = new Map();
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function dos(n) { return String(n).padStart(2, '0'); }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function horaDe(ts) { const d = new Date(ts); return `${dos(d.getHours())}:${dos(d.getMinutes())}`; }
+  function fechaClave(d) { return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`; }
+  function fechaBonita(clave) {
+    const [y, m, d] = clave.split('-').map(Number);
+    const f = new Date(y, m - 1, d);
+    return `${DIAS[f.getDay()]} ${d} de ${MESES[m - 1]} ${y}`;
+  }
+  function fechaArchivo(clave) { const [y, m, d] = clave.split('-'); return `${d}-${m}-${y}`; }
+  function turnoPorId(id) {
+    const viejos = { '6-14': 0, '14-22': 1, '22-6': 2 };
+    return TURNOS.find((t) => t.id === id) || TURNOS[viejos[id] != null ? Math.min(viejos[id], TURNOS.length - 1) : 0];
+  }
+  function infoTurno(r) { return (r && r.tn) || turnoPorId(r && r.turno); }
+  function nombresEstados() { return ESTADOS.map((e) => e.n); }
+  function codigoDe(n) { const e = ESTADOS.find((x) => x.n === n) || ESTADOS_BASE.find((x) => x.n === n); return e && e.c ? e.c : ''; }
+  function etiquetaEstado(n) { const c = codigoDe(n); return c ? `${c} · ${n}` : n; }
+  function colorEstado(n) { const i = ESTADOS.findIndex((x) => x.n === n); return i < 0 ? 9 : i % 9; }
+  function turnoSegunHora(fecha) {
+    const h = fecha.getHours();
+    let elegido = null;
+    TURNOS.forEach((t) => { if (t.inicio <= h) elegido = t; });
+    if (elegido) return { id: elegido.id, fecha: fechaClave(fecha) };
+    const f = new Date(fecha);
+    f.setDate(f.getDate() - 1);
+    return { id: TURNOS[TURNOS.length - 1].id, fecha: fechaClave(f) };
+  }
+  function fechaParaTurno(id) {
+    const s = turnoSegunHora(new Date());
+    return s.id === id ? s.fecha : fechaClave(new Date());
+  }
+
+  function toast(t, ms) {
+    const el = $('toast');
+    el.textContent = t;
+    el.classList.remove('hidden');
+    clearTimeout(toast.t);
+    toast.t = setTimeout(() => el.classList.add('hidden'), ms || 2600);
+  }
+
+  function abrirDB() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('recorrido_lockers', 1);
+      r.onupgradeneeded = () => {
+        const d = r.result;
+        d.createObjectStore('kv');
+        d.createObjectStore('recorridos', { keyPath: 'id' });
+        d.createObjectStore('fotos', { keyPath: 'id' });
+      };
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+  }
+  function tx(store, modo, fn) {
+    return new Promise((res, rej) => {
+      const t = db.transaction(store, modo);
+      const s = t.objectStore(store);
+      let out;
+      Promise.resolve(fn(s)).then((v) => { out = v; });
+      t.oncomplete = () => res(out);
+      t.onerror = () => rej(t.error);
+      t.onabort = () => rej(t.error);
+    });
+  }
+  function pedir(req) { return new Promise((res, rej) => { req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error); }); }
+  const kvGet = (k) => tx('kv', 'readonly', (s) => pedir(s.get(k)));
+  const kvSet = (k, v) => tx('kv', 'readwrite', (s) => { s.put(v, k); });
+  const kvDel = (k) => tx('kv', 'readwrite', (s) => { s.delete(k); });
+  const fotoGet = (id) => tx('fotos', 'readonly', (s) => pedir(s.get(id)));
+  const fotoPut = (f) => tx('fotos', 'readwrite', (s) => { s.put(f); });
+  const fotoDel = (id) => tx('fotos', 'readwrite', (s) => { s.delete(id); });
+  const recPut = (r) => tx('recorridos', 'readwrite', (s) => { s.put(r); });
+  const recGet = (id) => tx('recorridos', 'readonly', (s) => pedir(s.get(id)));
+  const recTodos = () => tx('recorridos', 'readonly', (s) => pedir(s.getAll())).then((l) => l.sort((a, b) => (b.fin || 0) - (a.fin || 0)));
+
+  async function guardarActual() {
+    if (actual) await kvSet('actual', actual); else await kvDel('actual');
+  }
+
+  function tic() {
+    const d = new Date();
+    $('hora').textContent = `${dos(d.getHours())}:${dos(d.getMinutes())}:${dos(d.getSeconds())}`;
+    $('fecha').textContent = `${DIAS[d.getDay()]} ${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)} ${d.getFullYear()}`;
+  }
+
+  function pintarCabecera() {
+    const tag = $('cab-turno');
+    if (vista === 'detalle' && detalleId) return;
+    if (actual) {
+      const t = infoTurno(actual);
+      $('cab-tit').textContent = vista === 'terminar' ? 'Terminar recorrido' : 'Recorrido en curso';
+      $('cab-sub').textContent = `${actual.oficial} · ${actual.items.length} anotado${actual.items.length === 1 ? '' : 's'} · desde ${horaDe(actual.inicio)}`;
+      tag.textContent = `TURNO ${t.nombre}${t.parte ? ' · ' + t.parte.toUpperCase() : ''}`;
+      tag.classList.remove('hidden');
+    } else {
+      $('cab-tit').textContent = 'Recorrido de Lockers';
+      $('cab-sub').textContent = 'Seguridad';
+      const t = turnoPorId(turnoElegido || turnoSegunHora(new Date()).id);
+      tag.textContent = `TURNO ${t.nombre}${t.parte ? ' · ' + t.parte.toUpperCase() : ''}`;
+      tag.classList.remove('hidden');
+    }
+    if (vista === 'buscar' || vista === 'historial') {
+      $('cab-tit').textContent = vista === 'buscar' ? 'Buscar locker' : 'Historial';
+      if (!actual) { $('cab-sub').textContent = 'Seguridad'; tag.classList.add('hidden'); }
+    }
+  }
+
+  function mostrar(v) {
+    vista = v;
+    ['inicio', 'recorrido', 'terminar', 'buscar', 'historial', 'detalle'].forEach((n) => $('v-' + n).classList.toggle('hidden', n !== v));
+    $('tab-recorrido').classList.toggle('on', ['inicio', 'recorrido', 'terminar'].includes(v));
+    $('tab-buscar').classList.toggle('on', v === 'buscar');
+    $('tab-historial').classList.toggle('on', v === 'historial' || v === 'detalle');
+    pintarCabecera();
+    window.scrollTo(0, 0);
+  }
+
+  function irRecorrido() {
+    if (!actual) { pintarInicio(); mostrar('inicio'); }
+    else { pintarRecorrido(); mostrar('recorrido'); }
+  }
+
+  async function pintarInicio() {
+    const sug = turnoSegunHora(new Date());
+    if (!turnoElegido || !TURNOS.some((t) => t.id === turnoElegido)) turnoElegido = sug.id;
+    $('ayuda-turnos').textContent = `Se escoge solo según la hora (${TURNOS.map((t) => `${t.nombre}: ${t.horas}`).join(', ')}). Si hace falta, tocá otro.`;
+    $('chips-turno').innerHTML = TURNOS.map((t) => `<button type="button" class="chip chip-turno ${t.id === turnoElegido ? 'on' : ''}" data-turno="${t.id}"><b>${esc(t.nombre)}</b><small>${esc(t.parte || t.horas)}</small></button>`).join('');
+    const nombres = (await kvGet('oficiales')) || [];
+    $('lista-oficiales').innerHTML = nombres.map((n) => `<option value="${esc(n)}">`).join('');
+    if (!$('in-oficial').value) $('in-oficial').value = (await kvGet('ultimoOficial')) || '';
+    const lista = await recTodos();
+    const ult = lista[0];
+    const box = $('nota-anterior');
+    if (ult && ult.obs && ult.obs.trim() && Date.now() - ult.fin < 48 * 3600000) {
+      box.innerHTML = `<b>📝 Del turno anterior (Turno ${esc(infoTurno(ult).nombre)}, ${esc(fechaBonita(ult.fecha))}) · ${esc(ult.oficial)}</b>${esc(ult.obs)}`;
+      box.classList.remove('hidden');
+    } else box.classList.add('hidden');
+    pintarCabecera();
+  }
+
+  async function empezar() {
+    const oficial = $('in-oficial').value.trim().replace(/\s+/g, ' ');
+    if (!oficial) { toast('Escribí el nombre de quien hace el recorrido'); $('in-oficial').focus(); return; }
+    const tt = turnoPorId(turnoElegido);
+    actual = { id: uid(), oficial, turno: turnoElegido, tn: { nombre: tt.nombre, parte: tt.parte, horas: tt.horas, corto: tt.corto }, fecha: fechaParaTurno(turnoElegido), inicio: Date.now(), items: [], obs: '' };
+    const nombres = ((await kvGet('oficiales')) || []).filter((n) => n.toLowerCase() !== oficial.toLowerCase());
+    nombres.unshift(oficial);
+    await kvSet('oficiales', nombres.slice(0, 30));
+    await kvSet('ultimoOficial', oficial);
+    await guardarActual();
+    limpiarFormulario();
+    pintarRecorrido();
+    mostrar('recorrido');
+    $('in-locker').focus();
+  }
+
+  function urlDe(id, blob) {
+    if (!urls.has(id)) urls.set(id, URL.createObjectURL(blob));
+    return urls.get(id);
+  }
+
+  function chipsEstado() {
+    $('chips-estado').innerHTML = ESTADOS.map((e, i) => `<button type="button" class="chip ${estadosSel.includes(e.n) ? 'on' : ''}" data-estado="${i}">${e.c ? `<b class="cod">${esc(e.c)}</b>` : ''}${esc(e.n)}</button>`).join('');
+  }
+
+  function numeroLimpio() { return $('in-locker').value.replace(/\D/g, '').replace(/^0+(?=\d)/, ''); }
+
+  function pintarFotosTemp() {
+    const n = numeroLimpio() || '?';
+    $('fotos-locker').innerHTML = fotosTemp.map((f, i) => `<div class="foto"><img src="${urlDe(f.id, f.blob)}" alt="" data-ver="${f.id}"><button type="button" data-quitar-foto="${i}" aria-label="Quitar foto">✕</button><span>Locker ${esc(n)} - ${i + 1}</span></div>`).join('')
+      + `<button type="button" class="mas" id="btn-tomar"><b>📷</b>Tomar</button>`;
+  }
+
+  function pintarCampos() {
+    const card = $('card-campos');
+    if (!CAMPOS.length) { card.classList.add('hidden'); return; }
+    card.classList.remove('hidden');
+    $('campos-extra').innerHTML = CAMPOS.map((c, i) => {
+      const v = camposVal[c.nombre] || '';
+      const tit = `<div class="tit">${esc(c.nombre)}${c.obligatorio ? ' <span class="ob">*</span>' : ''}</div>`;
+      if (c.tipo === 'texto') return `<div class="cx">${tit}<input class="campo" data-campo-txt="${i}" value="${esc(v)}" maxlength="120"></div>`;
+      const ops = c.tipo === 'si_no' ? ['Sí', 'No'] : c.opciones;
+      return `<div class="cx">${tit}<div class="chips">${ops.map((o) => `<button type="button" class="chip ${v === o ? 'on' : ''}" data-campo-op="${i}" data-valor="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`;
+    }).join('');
+  }
+
+  function extraTexto(it) { return (it.extra || []).map((x) => `${x.n}: ${x.v}`).join(' · '); }
+
+  function aplicarConfig(c, nuevo) {
+    if (!c || typeof c !== 'object') return;
+    const lista = (v) => Array.isArray(v) ? v.filter(Boolean) : (v && typeof v === 'object' ? Object.values(v).filter(Boolean) : []);
+    const t = lista(c.turnos).filter((x) => x.nombre && Number.isFinite(Number(x.inicio))).map((x) => ({ nombre: String(x.nombre), parte: String(x.parte || ''), inicio: Number(x.inicio) }));
+    if (t.length) TURNOS = turnosDe(t);
+    CAMPOS = lista(c.campos).filter((x) => x.nombre).map((x) => ({ nombre: String(x.nombre), tipo: ['texto', 'si_no', 'opciones'].includes(x.tipo) ? x.tipo : 'texto', opciones: lista(x.opciones).map(String), obligatorio: !!x.obligatorio })).filter((x) => x.tipo !== 'opciones' || x.opciones.length);
+    ANUNCIO = typeof c.anuncio === 'string' ? c.anuncio.trim() : '';
+    const e = lista(c.estados).filter((x) => x.n).map((x) => ({ c: String(x.c || ''), n: String(x.n) }));
+    if (e.length && nuevo) ESTADOS = e;
+    const box = $('anuncio');
+    if (ANUNCIO) { box.innerHTML = `<b>📢 Aviso:</b> ${esc(ANUNCIO)}`; box.classList.remove('hidden'); } else box.classList.add('hidden');
+  }
+
+  async function cargarConfig() {
+    let c = null;
+    try {
+      const r = await fetch(CONFIG_URL, { cache: 'no-store' });
+      if (r.ok) c = await r.json();
+    } catch (e) {}
+    const local = await kvGet('config');
+    if (c) await kvSet('config', c); else c = local;
+    if (!c) return;
+    const ultimoTs = (await kvGet('estadosTs')) || 0;
+    const nuevo = Number(c.ts) > ultimoTs;
+    aplicarConfig(c, nuevo);
+    if (nuevo) { await kvSet('estadosTs', Number(c.ts)); await kvSet('estados', ESTADOS); }
+    chipsEstado();
+    pintarCampos();
+    if (!actual && vista === 'inicio') pintarInicio();
+    pintarCabecera();
+  }
+
+  function limpiarFormulario() {
+    camposVal = {};
+    pintarCampos();
+    $('in-locker').value = '';
+    $('in-nota').value = '';
+    estadosSel = [];
+    fotosTemp = [];
+    editando = null;
+    $('btn-guardar-locker').textContent = 'Guardar locker';
+    $('btn-cancelar-edicion').classList.add('hidden');
+    $('aviso-repetido').classList.add('hidden');
+    chipsEstado();
+    pintarFotosTemp();
+  }
+
+  function estHTML(estados) {
+    return (estados || []).map((e) => `<span class="est e${colorEstado(e)}">${esc(etiquetaEstado(e))}</span>`).join('');
+  }
+
+  function pintarRecorrido() {
+    const items = actual ? actual.items : [];
+    $('tit-anotados').textContent = `Anotados en este recorrido (${items.length})`;
+    $('lista-anotados').innerHTML = items.length
+      ? items.slice().reverse().map((it) => `<div class="fila"><span class="num">${esc(it.n)}</span><div class="ests">${estHTML(it.estados)}</div><span class="ft">📷 ${it.fotos.length}</span><div class="acc"><button type="button" data-editar="${it.id}" aria-label="Editar">✏️</button><button type="button" data-borrar="${it.id}" aria-label="Borrar">🗑️</button></div></div>`).join('')
+      : '<div class="vacio">Todavía no hay lockers anotados.</div>';
+    pintarCabecera();
+  }
+
+  function cargarImagen(file) {
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); res(img); };
+      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('No se pudo leer la foto')); };
+      img.src = url;
+    });
+  }
+  function canvasABlob(c, q) { return new Promise((res) => c.toBlob(res, 'image/jpeg', q)); }
+
+  async function procesarFoto(file) {
+    let fuente;
+    try { fuente = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { fuente = await cargarImagen(file); }
+    const w0 = fuente.width, h0 = fuente.height;
+    const k = Math.min(1, 1600 / Math.max(w0, h0));
+    const w = Math.round(w0 * k), h = Math.round(h0 * k);
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const x = c.getContext('2d');
+    x.drawImage(fuente, 0, 0, w, h);
+    if (fuente.close) fuente.close();
+    const t = document.createElement('canvas');
+    const kt = 160 / Math.max(w, h);
+    t.width = Math.round(w * kt); t.height = Math.round(h * kt);
+    t.getContext('2d').drawImage(c, 0, 0, t.width, t.height);
+    return { id: uid(), ts: Date.now(), lienzo: c, thumb: t.toDataURL('image/jpeg', 0.7) };
+  }
+
+  function sellar(c, texto) {
+    const x = c.getContext('2d');
+    const fs = Math.max(16, Math.round(c.width / 38));
+    const alto = Math.round(fs * 1.9);
+    x.fillStyle = 'rgba(15,23,42,0.72)';
+    x.fillRect(0, c.height - alto, c.width, alto);
+    x.fillStyle = '#fff';
+    x.font = `700 ${fs}px Inter, Roboto, Arial, sans-serif`;
+    x.textBaseline = 'middle';
+    x.fillText(texto, Math.round(fs * 0.6), c.height - alto / 2);
+  }
+
+  async function agregarFotos(files) {
+    const lista = Array.from(files || []);
+    if (!lista.length) return;
+    toast(lista.length > 1 ? `Procesando ${lista.length} fotos...` : 'Procesando foto...', 1500);
+    for (const f of lista) {
+      try {
+        const p = await procesarFoto(f);
+        const blob = await canvasABlob(p.lienzo, 0.85);
+        fotosTemp.push({ id: p.id, ts: p.ts, blob, thumb: p.thumb, lienzo: p.lienzo });
+      } catch (e) { toast('No se pudo usar una de las fotos'); }
+    }
+    pintarFotosTemp();
+  }
+
+  async function guardarLocker() {
+    const n = numeroLimpio();
+    if (!n) { toast('Escribí el número de locker'); $('in-locker').focus(); return; }
+    if (!estadosSel.length) { toast('Tocá al menos un estado'); return; }
+    const falta = CAMPOS.find((c) => c.obligatorio && !String(camposVal[c.nombre] || '').trim());
+    if (falta) { toast(`Falta llenar: ${falta.nombre}`); return; }
+    const extra = CAMPOS.map((c) => ({ n: c.nombre, v: String(camposVal[c.nombre] || '').trim() })).filter((x) => x.v);
+    const btn = $('btn-guardar-locker');
+    btn.disabled = true;
+    try {
+      const t = infoTurno(actual);
+      const ids = [];
+      for (const f of fotosTemp) {
+        let blob = f.blob;
+        if (f.lienzo) {
+          const c = document.createElement('canvas');
+          c.width = f.lienzo.width; c.height = f.lienzo.height;
+          c.getContext('2d').drawImage(f.lienzo, 0, 0);
+          const d = new Date(f.ts);
+          sellar(c, `Locker ${n} · ${dos(d.getDate())}/${dos(d.getMonth() + 1)}/${d.getFullYear()} ${dos(d.getHours())}:${dos(d.getMinutes())} · Turno ${t.corto}`);
+          blob = await canvasABlob(c, 0.85);
+          await fotoPut({ id: f.id, recId: actual.id, ts: f.ts, blob, thumb: f.thumb });
+        }
+        ids.push(f.id);
+      }
+      const nota = $('in-nota').value.trim();
+      if (editando) {
+        const it = actual.items.find((i) => i.id === editando);
+        const quitadas = it.fotos.filter((id) => !ids.includes(id));
+        for (const id of quitadas) await fotoDel(id);
+        Object.assign(it, { n, estados: estadosSel.slice(), nota, fotos: ids, extra });
+      } else {
+        actual.items.push({ id: uid(), n, estados: estadosSel.slice(), nota, fotos: ids, extra, ts: Date.now() });
+      }
+      await guardarActual();
+      toast(editando ? `Locker ${n} actualizado` : `Locker ${n} guardado`);
+      urls.forEach((u, id) => { if (fotosTemp.some((f) => f.id === id && f.lienzo)) { URL.revokeObjectURL(u); urls.delete(id); } });
+      limpiarFormulario();
+      pintarRecorrido();
+      $('in-locker').focus();
+    } catch (e) {
+      toast('No se pudo guardar. Puede que el cel esté sin espacio.', 4000);
+    } finally { btn.disabled = false; }
+  }
+
+  async function editarLocker(id) {
+    const it = actual.items.find((i) => i.id === id);
+    if (!it) return;
+    editando = id;
+    $('in-locker').value = it.n;
+    $('in-nota').value = it.nota || '';
+    estadosSel = it.estados.slice();
+    camposVal = {};
+    (it.extra || []).forEach((x) => { camposVal[x.n] = x.v; });
+    pintarCampos();
+    fotosTemp = [];
+    for (const fid of it.fotos) { const f = await fotoGet(fid); if (f && f.blob) fotosTemp.push({ id: f.id, ts: f.ts, blob: f.blob, thumb: f.thumb }); }
+    chipsEstado();
+    pintarFotosTemp();
+    $('btn-guardar-locker').textContent = 'Guardar cambios';
+    $('btn-cancelar-edicion').classList.remove('hidden');
+    revisarRepetido();
+    window.scrollTo(0, 0);
+  }
+
+  function confirmar(titulo, texto, si, accion, peligro) {
+    $('modal-caja').innerHTML = `<h3>${esc(titulo)}</h3><p>${esc(texto)}</p><button type="button" class="boton ${peligro ? 'osc' : ''}" id="m-si" style="${peligro ? 'background:#dc2626' : ''}">${esc(si)}</button><button type="button" class="boton claro" id="m-no">Cancelar</button>`;
+    $('modal').classList.remove('hidden');
+    $('m-no').onclick = () => $('modal').classList.add('hidden');
+    $('m-si').onclick = async () => { $('modal').classList.add('hidden'); await accion(); };
+  }
+
+  async function borrarLocker(id) {
+    const it = actual.items.find((i) => i.id === id);
+    if (!it) return;
+    confirmar(`¿Borrar el locker ${it.n}?`, `Se borra de este recorrido con sus ${it.fotos.length} foto(s).`, 'Sí, borrar', async () => {
+      for (const fid of it.fotos) await fotoDel(fid);
+      actual.items = actual.items.filter((i) => i.id !== id);
+      if (editando === id) limpiarFormulario();
+      await guardarActual();
+      pintarRecorrido();
+    }, true);
+  }
+
+  function revisarRepetido() {
+    const n = numeroLimpio();
+    const av = $('aviso-repetido');
+    const ya = actual && n && actual.items.find((i) => i.n === n && i.id !== editando);
+    if (ya) { av.textContent = `Ojo: el locker ${n} ya está anotado en este recorrido. Podés editarlo con ✏️ en la lista.`; av.classList.remove('hidden'); }
+    else av.classList.add('hidden');
+    if (fotosTemp.length) pintarFotosTemp();
+  }
+
+  function pintarTerminar() {
+    const items = actual.items;
+    $('r-lockers').textContent = items.length;
+    $('r-fotos').textContent = items.reduce((a, i) => a + i.fotos.length, 0);
+    $('r-pert').textContent = items.filter((i) => i.estados.includes('Abierto con pertenencias')).length;
+    $('lista-resumen').innerHTML = items.length
+      ? items.slice().sort((a, b) => Number(a.n) - Number(b.n)).map((it) => `<div class="fila"><span class="num">${esc(it.n)}</span><div class="ests">${estHTML(it.estados)}</div><span class="ft">📷 ${it.fotos.length}</span></div>`).join('')
+      : '<div class="vacio">No se anotó ningún locker. Si todo estaba bien, igual podés terminar y queda el reporte.</div>';
+    $('in-obs').value = actual.obs || '';
+  }
+
+  function nombreCarpeta(r) { return `${fechaArchivo(r.fecha)} Turno ${infoTurno(r).corto}`; }
+
+  async function archivosDe(r) {
+    const files = [];
+    const pdf = await crearPDF(r);
+    files.push(new File([pdf], `Reporte ${nombreCarpeta(r)}.pdf`, { type: 'application/pdf' }));
+    let faltan = 0;
+    for (const it of r.items) {
+      for (let i = 0; i < it.fotos.length; i++) {
+        const f = await fotoGet(it.fotos[i]);
+        if (f && f.blob) files.push(new File([f.blob], `Locker ${it.n} - ${i + 1}.jpg`, { type: 'image/jpeg' }));
+        else faltan++;
+      }
+    }
+    return { files, faltan };
+  }
+
+  function descargar(file) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(file);
+    a.download = file.name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  }
+
+  async function compartir(r) {
+    toast('Preparando fotos y reporte...', 2000);
+    const { files, faltan } = await archivosDe(r);
+    const titulo = nombreCarpeta(r);
+    let ok = false;
+    if (navigator.canShare && navigator.canShare({ files })) {
+      try {
+        await navigator.share({ files, title: titulo });
+        ok = true;
+      } catch (e) {
+        if (e && e.name === 'AbortError') { toast('No se subió. Podés intentarlo de nuevo desde Historial.', 3500); return false; }
+        ok = false;
+      }
+    }
+    if (!ok) {
+      if (navigator.share) toast('Este cel no dejó compartir todo junto. Se van a descargar los archivos.', 4000);
+      files.forEach((f, i) => setTimeout(() => descargar(f), i * 350));
+      ok = true;
+    }
+    if (faltan) toast(`${faltan} foto(s) ya no están en el cel (pasaron ${DIAS_FOTOS} días).`, 4000);
+    r.compartido = Date.now();
+    await recPut(r);
+    return ok;
+  }
+
+  function instruccionesSubir(r, alSeguir) {
+    $('modal-caja').innerHTML = `<h3>Subir a OneDrive</h3>
+      <ol class="pasos">
+        <li>Ahora se abre el menú de compartir: escogé <b>OneDrive</b>.</li>
+        <li>Entrá a la carpeta de los recorridos.</li>
+        <li>Creá una carpeta llamada <b>${esc(nombreCarpeta(r))}</b> y subí ahí.</li>
+      </ol>
+      <p style="font-size:12px;color:#64748b">Las fotos ya van nombradas con el número de locker y el reporte en PDF.</p>
+      <button type="button" class="boton" id="m-si">Entendido, compartir</button>
+      <button type="button" class="boton claro" id="m-no">Ahora no</button>`;
+    $('modal').classList.remove('hidden');
+    $('m-no').onclick = () => { $('modal').classList.add('hidden'); alSeguir(false); };
+    $('m-si').onclick = async () => { $('modal').classList.add('hidden'); alSeguir(await compartir(r)); };
+  }
+
+  async function finalizar() {
+    actual.obs = $('in-obs').value.trim();
+    actual.fin = Date.now();
+    actual.compartido = null;
+    const r = JSON.parse(JSON.stringify(actual));
+    await recPut(r);
+    actual = null;
+    await guardarActual();
+    turnoElegido = null;
+    instruccionesSubir(r, (ok) => {
+      toast(ok ? 'Recorrido terminado ✔' : 'Recorrido guardado. Falta subirlo: está en Historial.', 3500);
+      pintarInicio();
+      mostrar(ok ? 'inicio' : 'historial');
+      if (!ok) pintarHistorial();
+    });
+  }
+
+  async function pintarHistorial() {
+    const lista = await recTodos();
+    $('lista-historial').innerHTML = lista.length
+      ? lista.map((r) => `<button type="button" class="rec" data-rec="${r.id}"><div><div class="f">${esc(fechaBonita(r.fecha))}</div><div class="d">Turno ${esc(infoTurno(r).nombre)} · ${esc(r.oficial)}</div></div><div class="lado">${r.items.length} locker${r.items.length === 1 ? '' : 's'}<br>${r.compartido ? '<span class="etq">Subido</span>' : '<span class="etq pend">Sin subir</span>'}</div></button>`).join('')
+      : '<div class="vacio">Todavía no hay recorridos terminados.</div>';
+  }
+
+  async function abrirDetalle(id) {
+    const r = await recGet(id);
+    if (!r) return;
+    detalleId = id;
+    $('det-cab').innerHTML = `<div class="tit">${esc(fechaBonita(r.fecha))}</div><div style="font-weight:800;font-size:16px">Turno ${esc(infoTurno(r).nombre)}</div><div class="ayuda">${esc(r.oficial)} · de ${horaDe(r.inicio)} a ${horaDe(r.fin)} · ${r.compartido ? 'subido ' + horaDe(r.compartido) : 'sin subir'}</div>`;
+    const filas = [];
+    for (const it of r.items.slice().sort((a, b) => Number(a.n) - Number(b.n))) {
+      const thumbs = [];
+      for (const fid of it.fotos) { const f = await fotoGet(fid); if (f) thumbs.push(`<img src="${f.blob ? urlDe(f.id, f.blob) : f.thumb}" data-ver="${f.id}" alt="">`); }
+      filas.push(`<div class="hist-item"><div style="display:flex;gap:10px;align-items:center"><span class="num">${esc(it.n)}</span><div class="ests">${estHTML(it.estados)}</div></div>${extraTexto(it) ? `<div class="extra">${esc(extraTexto(it))}</div>` : ''}${it.nota ? `<div class="nt">${esc(it.nota)}</div>` : ''}${thumbs.length ? `<div class="mini">${thumbs.join('')}</div>` : ''}</div>`);
+    }
+    $('det-lista').innerHTML = filas.join('') || '<div class="vacio">Sin lockers anotados en este recorrido.</div>';
+    $('det-obs').textContent = r.obs || 'Sin observaciones.';
+    $('btn-det-compartir').textContent = r.compartido ? 'Subir otra vez a OneDrive' : 'Subir a OneDrive';
+    mostrar('detalle');
+    $('cab-tit').textContent = 'Detalle del recorrido';
+    $('cab-sub').textContent = r.oficial;
+    $('cab-turno').textContent = `TURNO ${infoTurno(r).nombre}`;
+    $('cab-turno').classList.remove('hidden');
+  }
+
+  async function buscar() {
+    const n = $('in-buscar').value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+    const box = $('res-buscar');
+    if (!n) { box.innerHTML = '<div class="vacio">Escribí un número de locker para ver todo lo que se ha anotado de él.</div>'; return; }
+    const lista = await recTodos();
+    const hallados = [];
+    if (actual) actual.items.filter((i) => i.n === n).forEach((it) => hallados.push({ r: actual, it, enCurso: true }));
+    lista.forEach((r) => r.items.filter((i) => i.n === n).forEach((it) => hallados.push({ r, it })));
+    if (!hallados.length) { box.innerHTML = `<div class="vacio">El locker ${esc(n)} no aparece en ningún recorrido. Eso quiere decir que siempre ha estado bien.</div>`; return; }
+    const partes = [];
+    for (const h of hallados) {
+      const thumbs = [];
+      for (const fid of h.it.fotos) { const f = await fotoGet(fid); if (f) thumbs.push(`<img src="${f.blob ? urlDe(f.id, f.blob) : f.thumb}" data-ver="${f.id}" alt="">`); }
+      partes.push(`<div class="hist-item"><div class="f" style="font-weight:800">${esc(fechaBonita(h.r.fecha))}${h.enCurso ? ' · <span class="etq pend">en curso</span>' : ''}</div><div class="d">Turno ${esc(infoTurno(h.r).nombre)} · ${esc(h.r.oficial)} · ${horaDe(h.it.ts)}</div><div class="ests">${estHTML(h.it.estados)}</div>${extraTexto(h.it) ? `<div class="extra">${esc(extraTexto(h.it))}</div>` : ''}${h.it.nota ? `<div class="nt">${esc(h.it.nota)}</div>` : ''}${thumbs.length ? `<div class="mini">${thumbs.join('')}</div>` : ''}</div>`);
+    }
+    box.innerHTML = `<div class="tit">Locker ${esc(n)} · ${hallados.length} vez${hallados.length === 1 ? '' : 'es'}</div>` + partes.join('');
+  }
+
+  async function verFoto(id) {
+    const f = await fotoGet(id);
+    if (!f) return;
+    $('visor-img').src = f.blob ? urlDe(f.id, f.blob) : f.thumb;
+    $('visor').classList.remove('hidden');
+  }
+
+  async function limpiezaFotos() {
+    const limite = Date.now() - DIAS_FOTOS * 86400000;
+    const enCurso = new Set(actual ? actual.items.flatMap((i) => i.fotos) : []);
+    await tx('fotos', 'readwrite', (s) => new Promise((res) => {
+      const c = s.openCursor();
+      c.onsuccess = () => {
+        const cur = c.result;
+        if (!cur) return res();
+        const f = cur.value;
+        if (f.blob && f.ts < limite && !enCurso.has(f.id)) { f.blob = null; cur.update(f); }
+        cur.continue();
+      };
+    }));
+  }
+
+  const latin = { 'á': 225, 'é': 233, 'í': 237, 'ó': 243, 'ú': 250, 'ñ': 241, 'Á': 193, 'É': 201, 'Í': 205, 'Ó': 211, 'Ú': 218, 'Ñ': 209, 'ü': 252, 'Ü': 220, '¿': 191, '¡': 161, '·': 183, '–': 150, '—': 151, '°': 176, '“': 147, '”': 148, '‘': 145, '’': 146, '•': 149 };
+  function pdfTexto(s) {
+    let out = '';
+    for (const ch of String(s)) {
+      let c = ch.charCodeAt(0);
+      if (latin[ch] != null) c = latin[ch];
+      else if (c > 126 || c < 32) c = 63;
+      const car = String.fromCharCode(c);
+      out += (car === '(' || car === ')' || car === '\\') ? '\\' + car : car;
+    }
+    return out;
+  }
+  function anchoTexto(s, tam) { return String(s).length * tam * 0.5; }
+  function partirLineas(s, tam, ancho) {
+    const lineas = [];
+    String(s).split('\n').forEach((parrafo) => {
+      let linea = '';
+      parrafo.split(/\s+/).forEach((p) => {
+        const prueba = linea ? linea + ' ' + p : p;
+        if (anchoTexto(prueba, tam) > ancho && linea) { lineas.push(linea); linea = p; } else linea = prueba;
+      });
+      lineas.push(linea);
+    });
+    return lineas;
+  }
+  function bytesDe(str) { const b = new Uint8Array(str.length); for (let i = 0; i < str.length; i++) b[i] = str.charCodeAt(i) & 255; return b; }
+
+  async function jpegParaPDF(blob, max) {
+    const img = await cargarImagen(blob);
+    const k = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const b = await canvasABlob(c, 0.72);
+    return { w: c.width, h: c.height, datos: new Uint8Array(await b.arrayBuffer()) };
+  }
+
+  async function crearPDF(r) {
+    const W = 595, H = 842, M = 40;
+    const paginas = [];
+    const imagenes = [];
+    let ops = [];
+    let y = H - M;
+    const nuevaPagina = () => { if (ops.length) paginas.push(ops); ops = []; y = H - M; };
+    const texto = (s, x, yy, tam, negrita, color) => {
+      ops.push(`${color || '0.06 0.09 0.16'} rg BT /${negrita ? 'F2' : 'F1'} ${tam} Tf ${x.toFixed(1)} ${yy.toFixed(1)} Td (${pdfTexto(s)}) Tj ET`);
+    };
+    const rect = (x, yy, w, h, color) => ops.push(`${color} rg ${x} ${yy} ${w} ${h} re f`);
+    const espacio = (alto) => { if (y - alto < M) nuevaPagina(); };
+    const t = infoTurno(r);
+
+    rect(0, H - 96, W, 96, '0.06 0.09 0.16');
+    texto('Reporte de recorrido de lockers', M, H - 46, 20, true, '1 1 1');
+    texto(`${fechaBonita(r.fecha)}  ·  Turno ${t.nombre} (${t.parte}, ${t.horas})`, M, H - 70, 12, false, '0.8 0.85 0.9');
+    y = H - 126;
+    texto(`Oficial: ${r.oficial}`, M, y, 12, true); y -= 18;
+    texto(`Inicio: ${horaDe(r.inicio)}    Fin: ${horaDe(r.fin)}`, M, y, 11, false, '0.3 0.35 0.42'); y -= 18;
+    const totFotos = r.items.reduce((a, i) => a + i.fotos.length, 0);
+    texto(`Lockers con novedad: ${r.items.length}    Fotos: ${totFotos}    Con pertenencias: ${r.items.filter((i) => i.estados.includes('Abierto con pertenencias')).length}`, M, y, 11, false, '0.3 0.35 0.42');
+    y -= 30;
+
+    const cols = [M, M + 70, M + 300, M + 345];
+    const encabezado = () => {
+      rect(M, y - 6, W - 2 * M, 22, '0.93 0.95 0.97');
+      texto('Locker', cols[0] + 6, y, 10, true); texto('Estado', cols[1], y, 10, true); texto('Fotos', cols[2], y, 10, true); texto('Detalles', cols[3], y, 10, true);
+      y -= 24;
+    };
+    encabezado();
+    const items = r.items.slice().sort((a, b) => Number(a.n) - Number(b.n));
+    if (!items.length) { texto('No se anotaron lockers con novedad en este recorrido.', M + 6, y, 11, false, '0.3 0.35 0.42'); y -= 20; }
+    for (const it of items) {
+      const lE = partirLineas(it.estados.map(etiquetaEstado).join(', '), 10, cols[2] - cols[1] - 10);
+      const lN = partirLineas([extraTexto(it), it.nota].filter(Boolean).join(' · ') || '-', 10, W - M - cols[3]);
+      const alto = Math.max(lE.length, lN.length) * 13 + 8;
+      if (y - alto < M) { nuevaPagina(); encabezado(); }
+      texto(it.n, cols[0] + 6, y, 11, true);
+      lE.forEach((l, i) => texto(l, cols[1], y - i * 13, 10));
+      texto(String(it.fotos.length), cols[2] + 8, y, 10);
+      lN.forEach((l, i) => texto(l, cols[3], y - i * 13, 10, false, '0.3 0.35 0.42'));
+      y -= alto;
+      ops.push(`0.89 0.91 0.94 RG 0.6 w ${M} ${y + 9} m ${W - M} ${y + 9} l S`);
+    }
+    y -= 16;
+    const lObs = partirLineas(r.obs || 'Sin observaciones.', 11, W - 2 * M);
+    espacio(30 + lObs.length * 15);
+    texto('Observaciones para el siguiente turno', M, y, 12, true); y -= 18;
+    lObs.forEach((l) => { espacio(15); texto(l, M, y, 11); y -= 15; });
+
+    const fotos = [];
+    for (const it of items) for (let i = 0; i < it.fotos.length; i++) {
+      const f = await fotoGet(it.fotos[i]);
+      if (f && f.blob) fotos.push({ it, i, f });
+    }
+    if (fotos.length) {
+      nuevaPagina();
+      texto('Fotos', M, y, 16, true); y -= 14;
+      const cw = (W - 2 * M - 14) / 2, ch = 210;
+      let col = 0;
+      for (const ft of fotos) {
+        if (col === 0 && y - ch - 20 < M) { nuevaPagina(); }
+        const img = await jpegParaPDF(ft.f.blob, 900);
+        const nombre = `Im${imagenes.length + 1}`;
+        imagenes.push({ nombre, ...img });
+        const k = Math.min(cw / img.w, (ch - 18) / img.h);
+        const w = img.w * k, h = img.h * k;
+        const x0 = M + col * (cw + 14);
+        const top = y - 6;
+        ops.push(`q ${w.toFixed(1)} 0 0 ${h.toFixed(1)} ${(x0 + (cw - w) / 2).toFixed(1)} ${(top - h).toFixed(1)} cm /${nombre} Do Q`);
+        texto(`Locker ${ft.it.n} - ${ft.i + 1}`, x0, top - ch + 4, 10, true);
+        col++;
+        if (col === 2) { col = 0; y -= ch + 14; }
+      }
+    }
+    nuevaPagina();
+    const total = paginas.length;
+    paginas.forEach((p, i) => p.push(`0.5 0.55 0.6 rg BT /F1 9 Tf ${M} 22 Td (${pdfTexto(`Recorrido de Lockers · ${fechaArchivo(r.fecha)} · Turno ${t.corto} · Página ${i + 1} de ${total}`)}) Tj ET`));
+
+    const objetos = [];
+    const agregar = (contenido) => { objetos.push(contenido); return objetos.length; };
+    const idCatalogo = agregar(null);
+    const idPaginas = agregar(null);
+    const idF1 = agregar('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+    const idF2 = agregar('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    const idImgs = imagenes.map((im) => agregar({ dict: `<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.datos.length} >>`, datos: im.datos }));
+    const recursosImg = imagenes.map((im, i) => `/${im.nombre} ${idImgs[i]} 0 R`).join(' ');
+    const idsPag = [];
+    paginas.forEach((p) => {
+      const cont = bytesDe(p.join('\n'));
+      const idC = agregar({ dict: `<< /Length ${cont.length} >>`, datos: cont });
+      idsPag.push(agregar(`<< /Type /Page /Parent ${idPaginas} 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${idF1} 0 R /F2 ${idF2} 0 R >> /XObject << ${recursosImg} >> >> /Contents ${idC} 0 R >>`));
+    });
+    objetos[idCatalogo - 1] = `<< /Type /Catalog /Pages ${idPaginas} 0 R >>`;
+    objetos[idPaginas - 1] = `<< /Type /Pages /Kids [${idsPag.map((i) => i + ' 0 R').join(' ')}] /Count ${idsPag.length} >>`;
+
+    const partes = [];
+    let largo = 0;
+    const meter = (b) => { const u = typeof b === 'string' ? bytesDe(b) : b; partes.push(u); largo += u.length; };
+    meter('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+    const offsets = [];
+    objetos.forEach((o, i) => {
+      offsets.push(largo);
+      meter(`${i + 1} 0 obj\n`);
+      if (typeof o === 'string') meter(o + '\n');
+      else { meter(o.dict + '\nstream\n'); meter(o.datos); meter('\nendstream\n'); }
+      meter('endobj\n');
+    });
+    const inicioXref = largo;
+    meter(`xref\n0 ${objetos.length + 1}\n0000000000 65535 f \n`);
+    offsets.forEach((o) => meter(`${String(o).padStart(10, '0')} 00000 n \n`));
+    meter(`trailer\n<< /Size ${objetos.length + 1} /Root ${idCatalogo} 0 R >>\nstartxref\n${inicioXref}\n%%EOF`);
+    return new Blob(partes, { type: 'application/pdf' });
+  }
+
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    const turno = t.closest('[data-turno]');
+    if (turno) { turnoElegido = turno.dataset.turno; pintarInicio(); return; }
+    const est = t.closest('[data-estado]');
+    if (est) {
+      const v = ESTADOS[Number(est.dataset.estado)].n;
+      estadosSel = estadosSel.includes(v) ? estadosSel.filter((x) => x !== v) : estadosSel.concat(v);
+      if (v === 'Vacío') estadosSel = estadosSel.filter((x) => x !== 'Abierto con pertenencias');
+      if (v === 'Abierto con pertenencias') estadosSel = estadosSel.filter((x) => x !== 'Vacío');
+      chipsEstado();
+      return;
+    }
+    const cop = t.closest('[data-campo-op]');
+    if (cop) {
+      const c = CAMPOS[Number(cop.dataset.campoOp)];
+      camposVal[c.nombre] = camposVal[c.nombre] === cop.dataset.valor ? '' : cop.dataset.valor;
+      pintarCampos();
+      return;
+    }
+    if (t.closest('#btn-tomar')) { $('in-foto').click(); return; }
+    const qf = t.closest('[data-quitar-foto]');
+    if (qf) { fotosTemp.splice(Number(qf.dataset.quitarFoto), 1); pintarFotosTemp(); return; }
+    const ver = t.closest('[data-ver]');
+    if (ver) { verFoto(ver.dataset.ver); return; }
+    const ed = t.closest('[data-editar]');
+    if (ed) { editarLocker(ed.dataset.editar); return; }
+    const bo = t.closest('[data-borrar]');
+    if (bo) { borrarLocker(bo.dataset.borrar); return; }
+    const qe = t.closest('[data-quitar-estado]');
+    if (qe) {
+      if (ESTADOS.length <= 1) { toast('Tiene que quedar al menos un estado'); return; }
+      ESTADOS.splice(Number(qe.dataset.quitarEstado), 1);
+      kvSet('estados', ESTADOS).then(pintarEditorEstados);
+      return;
+    }
+    const rec = t.closest('[data-rec]');
+    if (rec) { abrirDetalle(rec.dataset.rec); return; }
+  });
+
+  $('btn-empezar').onclick = empezar;
+  $('btn-estados').onclick = pintarEditorEstados;
+  $('btn-galeria').onclick = () => $('in-foto-galeria').click();
+  $('in-foto').onchange = async (e) => { await agregarFotos(e.target.files); e.target.value = ''; };
+  $('in-foto-galeria').onchange = async (e) => { await agregarFotos(e.target.files); e.target.value = ''; };
+  $('in-locker').addEventListener('input', revisarRepetido);
+  document.addEventListener('input', (e) => { const el = e.target; if (el.dataset && el.dataset.campoTxt != null) camposVal[CAMPOS[Number(el.dataset.campoTxt)].nombre] = el.value; });
+  $('in-locker').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+  $('btn-guardar-locker').onclick = guardarLocker;
+  $('btn-cancelar-edicion').onclick = limpiarFormulario;
+  $('btn-ir-terminar').onclick = () => {
+    if (numeroLimpio() || fotosTemp.length) { toast('Tenés un locker sin guardar. Guardalo o borrá el número primero.', 3500); return; }
+    pintarTerminar(); mostrar('terminar');
+  };
+  $('btn-volver-rec').onclick = async () => { actual.obs = $('in-obs').value; await guardarActual(); pintarRecorrido(); mostrar('recorrido'); };
+  $('in-obs').addEventListener('input', () => { if (actual) { actual.obs = $('in-obs').value; clearTimeout(window.__obsT); window.__obsT = setTimeout(guardarActual, 600); } });
+  $('btn-finalizar').onclick = () => confirmar('¿Terminar el recorrido?', 'Se guarda en el historial y después se sube a OneDrive. Ya no se podrá editar.', 'Sí, terminar', finalizar);
+  $('btn-cancelar-rec').onclick = () => confirmar('¿Cancelar este recorrido?', 'Se borra todo lo anotado y sus fotos. No se puede deshacer.', 'Sí, cancelar todo', async () => {
+    for (const it of actual.items) for (const fid of it.fotos) await fotoDel(fid);
+    actual = null; await guardarActual(); limpiarFormulario(); turnoElegido = null; pintarInicio(); mostrar('inicio');
+  }, true);
+  $('tab-recorrido').onclick = irRecorrido;
+  $('tab-buscar').onclick = () => { mostrar('buscar'); buscar(); };
+  $('tab-historial').onclick = async () => { await pintarHistorial(); mostrar('historial'); };
+  $('in-buscar').addEventListener('input', buscar);
+  $('btn-det-volver').onclick = async () => { await pintarHistorial(); detalleId = null; mostrar('historial'); };
+  $('btn-det-compartir').onclick = async () => { const r = await recGet(detalleId); if (r) instruccionesSubir(r, (ok) => { if (ok) abrirDetalle(r.id); }); };
+  $('visor').onclick = () => $('visor').classList.add('hidden');
+  $('modal').addEventListener('click', (e) => { if (e.target.id === 'modal') $('modal').classList.add('hidden'); });
+
+  function pintarEditorEstados() {
+    $('modal-caja').innerHTML = `<h3>Estados y códigos</h3>
+      <p style="font-size:13px;color:#64748b">Estos son los botones que salen al anotar un locker. El código es opcional.</p>
+      <div style="max-height:46vh;overflow:auto">${ESTADOS.map((e, i) => `<div class="est-fila"><span class="cod">${esc(e.c || '–')}</span><span>${esc(e.n)}</span><button type="button" data-quitar-estado="${i}" aria-label="Quitar ${esc(e.n)}">✕</button></div>`).join('')}</div>
+      <div class="est-add"><input id="nuevo-cod" placeholder="Código" maxlength="4" style="width:84px;text-transform:uppercase"><input id="nuevo-est" placeholder="Ej: Bisagra dañada" maxlength="30" style="flex:1"></div>
+      <button type="button" class="boton osc" id="m-agregar-est">+ Agregar estado</button>
+      <button type="button" class="boton claro" id="m-restaurar-est">Volver a los de fábrica</button>
+      <button type="button" class="boton" id="m-listo-est">Listo</button>`;
+    $('modal').classList.remove('hidden');
+    $('m-listo-est').onclick = () => { $('modal').classList.add('hidden'); chipsEstado(); };
+    $('m-agregar-est').onclick = async () => {
+      const n = $('nuevo-est').value.trim().replace(/\s+/g, ' ');
+      const c = $('nuevo-cod').value.trim().toUpperCase();
+      if (!n) { toast('Escribí el nombre del estado'); return; }
+      if (ESTADOS.some((e) => e.n.toLowerCase() === n.toLowerCase())) { toast('Ese estado ya existe'); return; }
+      if (c && ESTADOS.some((e) => e.c === c)) { toast(`El código ${c} ya lo usa otro estado`); return; }
+      ESTADOS.push({ c, n });
+      await kvSet('estados', ESTADOS);
+      pintarEditorEstados();
+    };
+    $('m-restaurar-est').onclick = async () => { ESTADOS = ESTADOS_BASE.slice(); await kvSet('estados', ESTADOS); pintarEditorEstados(); };
+  }
+
+  window.__lockers = { crearPDF, recTodos, kvGet };
+
+  (async () => {
+    tic();
+    setInterval(() => {
+      tic();
+      if (!actual && vista === 'inicio') {
+        const s = turnoSegunHora(new Date()).id;
+        if (s !== (tic.ult || s)) { turnoElegido = s; pintarInicio(); }
+        tic.ult = s;
+      }
+    }, 1000);
+    try {
+      db = await abrirDB();
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+      actual = (await kvGet('actual')) || null;
+      const guardados = await kvGet('estados');
+      if (Array.isArray(guardados) && guardados.length) ESTADOS = guardados.filter((e) => e && e.n);
+      const cfgLocal = await kvGet('config');
+      if (cfgLocal) aplicarConfig(cfgLocal, false);
+      await limpiezaFotos();
+    } catch (e) {
+      toast('Este navegador no deja guardar datos. Abrí la app desde Chrome.', 6000);
+    }
+    chipsEstado();
+    pintarFotosTemp();
+    irRecorrido();
+    if (actual && actual.items.length) toast(`Seguís con el recorrido de ${actual.oficial}`);
+    if (db) {
+      cargarConfig();
+      setInterval(cargarConfig, 3 * 60000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) cargarConfig(); });
+    }
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  })();
+})();
+</script>
+</body>
+</html>
