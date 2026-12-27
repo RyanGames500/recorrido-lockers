@@ -59,6 +59,12 @@ textarea.campo{resize:vertical;min-height:80px}
 .ests{display:flex;flex-wrap:wrap;gap:4px;flex:1;min-width:0}
 .est{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap}
 .e0{background:#ffedd5;color:#c2410c}.e1{background:#fee2e2;color:#b91c1c}.e2{background:#fef3c7;color:#a16207}.e3{background:#e0e7ff;color:#4338ca}.e4{background:#fce7f3;color:#be185d}.e5{background:#fee2e2;color:#991b1b}.e6{background:#dbeafe;color:#1d4ed8}.e7{background:#f3e8ff;color:#7e22ce}.e8{background:#dcfce7;color:#15803d}.e9{background:#e2e8f0;color:#334155}
+.od-lista{max-height:46vh;overflow:auto;border:1px solid #e2e8f0;border-radius:12px}
+.od-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 12px;border-bottom:1px solid #f1f5f9;font-size:15px}
+.od-item:last-child{border-bottom:0}
+.od-ruta{font-size:12px;color:#64748b;word-break:break-word}
+.od-estado{font-size:13px;padding:10px 12px;border-radius:10px;background:#f1f5f9}
+.od-estado.ok{background:#dcfce7;color:#166534}
 .anuncio{margin:12px 14px 0;background:#0f172a;color:#fde68a;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;white-space:pre-wrap}
 .anuncio b{color:#f59e0b}
 .cx{margin-bottom:12px}
@@ -144,6 +150,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     </div>
     <button class="boton" id="btn-empezar" type="button">Empezar recorrido</button>
     <button class="boton claro" id="btn-estados" type="button">⚙️ Editar estados y códigos</button>
+    <button class="boton claro" id="btn-onedrive" type="button">☁️ OneDrive</button>
   </main>
 
   <main id="v-recorrido" class="hidden">
@@ -213,6 +220,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     <div class="card"><div class="lista" id="det-lista"></div></div>
     <div class="card" id="det-obs-card"><div class="tit">Observaciones para el siguiente turno</div><div id="det-obs" style="white-space:pre-wrap;font-size:14px"></div></div>
     <button class="boton" id="btn-det-compartir" type="button">Subir otra vez a OneDrive</button>
+    <div class="fila-btn"><button class="boton claro" id="btn-det-excel" type="button">📊 Excel del día</button><button class="boton claro" id="btn-det-zip" type="button">🗂️ Carpetas del día (ZIP)</button></div>
     <button class="boton claro" id="btn-det-volver" type="button">Volver</button>
   </main>
 </div>
@@ -256,6 +264,12 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
   let CAMPOS = [];
   let ANUNCIO = '';
   let camposVal = {};
+  let MS_CLIENT = '';
+  let MS_TENANT = 'common';
+  const MS_LOGIN = 'https://login.microsoftonline.com';
+  const GRAPH = 'https://graph.microsoft.com/v1.0';
+  const MS_SCOPES = 'Files.ReadWrite.All User.Read offline_access';
+  let subiendo = false;
   const DIAS_FOTOS = 15;
   const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
@@ -470,6 +484,9 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     if (t.length) TURNOS = turnosDe(t);
     CAMPOS = lista(c.campos).filter((x) => x.nombre).map((x) => ({ nombre: String(x.nombre), tipo: ['texto', 'si_no', 'opciones'].includes(x.tipo) ? x.tipo : 'texto', opciones: lista(x.opciones).map(String), obligatorio: !!x.obligatorio })).filter((x) => x.tipo !== 'opciones' || x.opciones.length);
     ANUNCIO = typeof c.anuncio === 'string' ? c.anuncio.trim() : '';
+    MS_CLIENT = typeof c.msClientId === 'string' ? c.msClientId.trim() : '';
+    MS_TENANT = ['common', 'consumers', 'organizations'].includes(c.msTenant) ? c.msTenant : 'common';
+    pintarBotonOD();
     const e = lista(c.estados).filter((x) => x.n).map((x) => ({ c: String(x.c || ''), n: String(x.n) }));
     if (e.length && nuevo) ESTADOS = e;
     const box = $('anuncio');
@@ -688,6 +705,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     const files = [];
     const pdf = await crearPDF(r);
     files.push(new File([pdf], `Reporte ${nombreCarpeta(r)}.pdf`, { type: 'application/pdf' }));
+    files.push(await crearExcelDia(r.fecha));
     let faltan = 0;
     for (const it of r.items) {
       for (let i = 0; i < it.fotos.length; i++) {
@@ -740,7 +758,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
         <li>Entrá a la carpeta de los recorridos.</li>
         <li>Creá una carpeta llamada <b>${esc(nombreCarpeta(r))}</b> y subí ahí.</li>
       </ol>
-      <p style="font-size:12px;color:#64748b">Las fotos ya van nombradas con el número de locker y el reporte en PDF.</p>
+      <p style="font-size:12px;color:#64748b">Van el Excel del día (con los turnos que ya terminaron y sus fotos), el reporte PDF del turno y las fotos nombradas con el número de locker.</p>
       <button type="button" class="boton" id="m-si">Entendido, compartir</button>
       <button type="button" class="boton claro" id="m-no">Ahora no</button>`;
     $('modal').classList.remove('hidden');
@@ -757,6 +775,14 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     actual = null;
     await guardarActual();
     turnoElegido = null;
+    if (await odListo()) {
+      await encolar(r.id);
+      toast('Recorrido terminado ✔ Subiendo a OneDrive...', 3000);
+      pintarInicio();
+      mostrar('inicio');
+      procesarCola(true);
+      return;
+    }
     instruccionesSubir(r, (ok) => {
       toast(ok ? 'Recorrido terminado ✔' : 'Recorrido guardado. Falta subirlo: está en Historial.', 3500);
       pintarInicio();
@@ -986,6 +1012,195 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     return new Blob(partes, { type: 'application/pdf' });
   }
 
+  const TABLA_CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = TABLA_CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  const utf8 = (t) => new TextEncoder().encode(t);
+
+  function crearZip(archivos) {
+    const partes = [];
+    const central = [];
+    let offset = 0;
+    const d = new Date();
+    const hora = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+    const dia = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    for (const a of archivos) {
+      const nombre = utf8(a.nombre);
+      const datos = a.datos;
+      const crc = crc32(datos);
+      const h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+      h.setUint16(10, hora, true); h.setUint16(12, dia, true); h.setUint32(14, crc, true);
+      h.setUint32(18, datos.length, true); h.setUint32(22, datos.length, true); h.setUint16(26, nombre.length, true); h.setUint16(28, 0, true);
+      partes.push(new Uint8Array(h.buffer), nombre, datos);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+      c.setUint16(12, hora, true); c.setUint16(14, dia, true); c.setUint32(16, crc, true); c.setUint32(20, datos.length, true); c.setUint32(24, datos.length, true);
+      c.setUint16(28, nombre.length, true); c.setUint32(42, offset, true);
+      central.push(new Uint8Array(c.buffer), nombre);
+      offset += 30 + nombre.length + datos.length;
+    }
+    const tamCentral = central.reduce((x, b) => x + b.length, 0);
+    const fin = new DataView(new ArrayBuffer(22));
+    fin.setUint32(0, 0x06054b50, true); fin.setUint16(8, archivos.length, true); fin.setUint16(10, archivos.length, true);
+    fin.setUint32(12, tamCentral, true); fin.setUint32(16, offset, true);
+    return new Blob([...partes, ...central, new Uint8Array(fin.buffer)]);
+  }
+
+  function xml(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, ''); }
+  function letraCol(i) { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+  function ordenTurno(r) { const t = infoTurno(r); const i = TURNOS.findIndex((x) => x.nombre === t.nombre); return i < 0 ? 99 : i; }
+  async function recorridosDelDia(fecha) {
+    return (await recTodos()).filter((r) => r.fecha === fecha).sort((a, b) => ordenTurno(a) - ordenTurno(b) || a.inicio - b.inicio);
+  }
+  async function bytesFotoExcel(f) {
+    if (f.blob) { const im = await jpegParaPDF(f.blob, 360); return im; }
+    if (f.thumb) { const b = await (await fetch(f.thumb)).blob(); const im = await jpegParaPDF(b, 160); return im; }
+    return null;
+  }
+
+  async function crearExcelDia(fecha) {
+    const recs = await recorridosDelDia(fecha);
+    const camposNombres = [];
+    recs.forEach((r) => r.items.forEach((it) => (it.extra || []).forEach((x) => { if (!camposNombres.includes(x.n)) camposNombres.push(x.n); })));
+    let maxFotos = 1;
+    recs.forEach((r) => r.items.forEach((it) => { maxFotos = Math.max(maxFotos, Math.min(4, it.fotos.length)); }));
+    const cab = ['Hora', 'Locker', 'Estado', ...camposNombres, 'Nota', ...Array.from({ length: maxFotos }, (_, i) => maxFotos > 1 ? `Foto ${i + 1}` : 'Foto')];
+    const colFoto0 = cab.length - maxFotos;
+    const ultCol = letraCol(cab.length - 1);
+    const ALTO_PX = 96, ANCHO_PX = 108;
+    const celda = (v, ref, estilo) => `<c r="${ref}" t="inlineStr" s="${estilo}"><is><t xml:space="preserve">${xml(v)}</t></is></c>`;
+    const vacia = (ref, estilo) => `<c r="${ref}" s="${estilo}"/>`;
+    const imgs = [];
+    const merges = [`A1:${ultCol}1`];
+    let filasXml = '';
+    let r = 1;
+    let totalLockers = 0;
+    filasXml += `<row r="${r}" ht="24" customHeight="1">${celda(`Reporte de lockers · ${fechaBonita(fecha)}`, 'A' + r, 3)}</row>`; r++;
+    const grupos = TURNOS.map((t) => ({ t, recs: recs.filter((x) => infoTurno(x).nombre === t.nombre) }));
+    recs.filter((x) => !TURNOS.some((t) => t.nombre === infoTurno(x).nombre)).forEach((x) => grupos.push({ t: infoTurno(x), recs: [x] }));
+    for (const g of grupos) {
+      r++;
+      const items = [];
+      g.recs.forEach((rec) => rec.items.forEach((it) => items.push({ rec, it })));
+      items.sort((a, b) => Number(a.it.n) - Number(b.it.n));
+      const ofi = g.recs.map((x) => `${x.oficial} (${horaDe(x.inicio)} a ${horaDe(x.fin)})`).join(', ');
+      const titulo = `TURNO ${g.t.nombre}${g.t.parte ? ' · ' + g.t.parte : ''}${g.t.horas ? ' · ' + g.t.horas : ''}${ofi ? ' · Oficial: ' + ofi : ''}`;
+      filasXml += `<row r="${r}" ht="22" customHeight="1">${celda(titulo, 'A' + r, 6)}${cab.slice(1).map((_, i) => vacia(letraCol(i + 1) + r, 6)).join('')}</row>`;
+      merges.push(`A${r}:${ultCol}${r}`); r++;
+      if (!g.recs.length) { filasXml += `<row r="${r}">${celda('Todavía no se ha hecho el recorrido de este turno.', 'A' + r, 4)}</row>`; r++; continue; }
+      if (!items.length) { filasXml += `<row r="${r}">${celda('Sin novedades: no se anotó ningún locker.', 'A' + r, 4)}</row>`; r++; continue; }
+      filasXml += `<row r="${r}" ht="20" customHeight="1">${cab.map((c, i) => celda(c, letraCol(i) + r, 1)).join('')}</row>`; r++;
+      for (const { it } of items) {
+        totalLockers++;
+        const fila = [horaDe(it.ts), it.n, it.estados.map((e) => codigoDe(e) || e).join(', ')];
+        camposNombres.forEach((n) => { const x = (it.extra || []).find((e) => e.n === n); fila.push(x ? x.v : ''); });
+        fila.push(it.nota || '');
+        for (let i = 0; i < maxFotos; i++) fila.push(it.fotos[i] ? '' : (i === 0 ? 'Sin foto' : ''));
+        filasXml += `<row r="${r}" ht="${Math.round(ALTO_PX * 0.75 + 6)}" customHeight="1">${fila.map((v, i) => celda(v, letraCol(i) + r, i === 1 || i === 2 ? 5 : 2)).join('')}</row>`;
+        for (let i = 0; i < Math.min(maxFotos, it.fotos.length); i++) {
+          const f = await fotoGet(it.fotos[i]);
+          const im = f ? await bytesFotoExcel(f) : null;
+          if (im) imgs.push({ fila: r - 1, col: colFoto0 + i, ...im });
+        }
+        r++;
+      }
+    }
+    const filas = { length: totalLockers };
+    let hoja1 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><cols>`;
+    cab.forEach((c, i) => {
+      const w = i >= colFoto0 ? 15.5 : ({ Hora: 8, Locker: 10, Estado: 16, Nota: 40 }[c] || 18);
+      hoja1 += `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`;
+    });
+    hoja1 += `</cols><sheetData>${filasXml}</sheetData><mergeCells count="${merges.length}">${merges.map((m) => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>`;
+    hoja1 += `<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/>${imgs.length ? '<drawing r:id="rId1"/>' : ''}</worksheet>`;
+
+    const cab2 = ['Turno', 'Parte del día', 'Oficial', 'Inicio', 'Fin', 'Lockers', 'Fotos', 'Observaciones para el siguiente turno'];
+    let hoja2 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols>${[9, 14, 20, 8, 8, 9, 8, 60].map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData><row r="1">${cab2.map((c, i) => celda(c, letraCol(i) + 1, 1)).join('')}</row>`;
+    recs.forEach((r, k) => {
+      const t = infoTurno(r);
+      const v = [t.nombre, t.parte || '', r.oficial, horaDe(r.inicio), horaDe(r.fin), String(r.items.length), String(r.items.reduce((a, i) => a + i.fotos.length, 0)), r.obs || ''];
+      hoja2 += `<row r="${k + 2}">${v.map((x, i) => celda(x, letraCol(i) + (k + 2), 2)).join('')}</row>`;
+    });
+    hoja2 += `</sheetData></worksheet>`;
+
+    let dibujo = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">`;
+    let relsDibujo = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`;
+    imgs.forEach((im, i) => {
+      const k = Math.min((ANCHO_PX - 8) / im.w, (ALTO_PX - 4) / im.h);
+      const cx = Math.round(im.w * k * 9525), cy = Math.round(im.h * k * 9525);
+      dibujo += `<xdr:oneCellAnchor><xdr:from><xdr:col>${im.col}</xdr:col><xdr:colOff>38100</xdr:colOff><xdr:row>${im.fila}</xdr:row><xdr:rowOff>38100</xdr:rowOff></xdr:from><xdr:ext cx="${cx}" cy="${cy}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${i + 2}" name="Foto ${i + 1}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId${i + 1}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`;
+      relsDibujo += `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/foto${i + 1}.jpeg"/>`;
+    });
+    dibujo += `</xdr:wsDr>`;
+    relsDibujo += `</Relationships>`;
+
+    const estilos = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="15"/><color rgb="FF0F172A"/><name val="Calibri"/></font><font><b/><sz val="13"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0F172A"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF59E0B"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFCBD5E1"/></left><right style="thin"><color rgb="FFCBD5E1"/></right><top style="thin"><color rgb="FFCBD5E1"/></top><bottom style="thin"><color rgb="FFCBD5E1"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="3" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="3" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+    const tipos = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${imgs.length ? '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>' : ''}</Types>`;
+    const archivos = [
+      { nombre: '[Content_Types].xml', datos: utf8(tipos) },
+      { nombre: '_rels/.rels', datos: utf8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>') },
+      { nombre: 'xl/workbook.xml', datos: utf8(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Lockers" sheetId="1" r:id="rId1"/><sheet name="Turnos" sheetId="2" r:id="rId2"/></sheets></workbook>`) },
+      { nombre: 'xl/_rels/workbook.xml.rels', datos: utf8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>') },
+      { nombre: 'xl/styles.xml', datos: utf8(estilos) },
+      { nombre: 'xl/worksheets/sheet1.xml', datos: utf8(hoja1) },
+      { nombre: 'xl/worksheets/sheet2.xml', datos: utf8(hoja2) }
+    ];
+    if (imgs.length) {
+      archivos.push({ nombre: 'xl/worksheets/_rels/sheet1.xml.rels', datos: utf8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/></Relationships>') });
+      archivos.push({ nombre: 'xl/drawings/drawing1.xml', datos: utf8(dibujo) });
+      archivos.push({ nombre: 'xl/drawings/_rels/drawing1.xml.rels', datos: utf8(relsDibujo) });
+      imgs.forEach((im, i) => archivos.push({ nombre: `xl/media/foto${i + 1}.jpeg`, datos: im.datos }));
+    }
+    const z = crearZip(archivos);
+    return new File([z], `Lockers ${fechaArchivo(fecha)}.xlsx`, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+
+  function carpetaEstado(e) { return (codigoDe(e) || e).replace(/[\\/:*?"<>|]/g, '').trim() || 'Otros'; }
+
+  async function crearZipDia(fecha) {
+    const recs = await recorridosDelDia(fecha);
+    const raiz = fechaArchivo(fecha);
+    const archivos = [];
+    const excel = await crearExcelDia(fecha);
+    archivos.push({ nombre: `${raiz}/${excel.name}`, datos: new Uint8Array(await excel.arrayBuffer()) });
+    let faltan = 0;
+    for (const r of recs) {
+      const carpetaTurno = `${raiz}/Turno ${infoTurno(r).nombre}`;
+      const pdf = await crearPDF(r);
+      archivos.push({ nombre: `${carpetaTurno}/Reporte ${nombreCarpeta(r)}.pdf`, datos: new Uint8Array(await pdf.arrayBuffer()) });
+      for (const it of r.items) {
+        for (let i = 0; i < it.fotos.length; i++) {
+          const f = await fotoGet(it.fotos[i]);
+          if (!f || !f.blob) { faltan++; continue; }
+          const datos = new Uint8Array(await f.blob.arrayBuffer());
+          const carpetas = Array.from(new Set(it.estados.map(carpetaEstado)));
+          carpetas.forEach((c) => archivos.push({ nombre: `${carpetaTurno}/${c}/Locker ${it.n} - ${i + 1}.jpg`, datos }));
+        }
+      }
+    }
+    return { file: new File([crearZip(archivos)], `Lockers ${raiz}.zip`, { type: 'application/zip' }), faltan };
+  }
+
+  async function bajarZipDia(fecha) {
+    toast('Armando las carpetas del día...', 2500);
+    try {
+      const { file, faltan } = await crearZipDia(fecha);
+      descargar(file);
+      toast(faltan ? `Listo. ${faltan} foto(s) ya no estaban en el cel.` : 'Listo: se descargó el ZIP con las carpetas del día.', 4000);
+    } catch (e) { toast('No se pudo armar el ZIP', 3500); }
+  }
+
+  async function compartirExcelDia(fecha) {
+    toast('Armando el Excel del día...', 2500);
+    try {
+      const file = await crearExcelDia(fecha);
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: file.name }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+      }
+      descargar(file);
+    } catch (e) { toast('No se pudo armar el Excel', 3500); }
+  }
+
   document.addEventListener('click', (e) => {
     const t = e.target;
     const turno = t.closest('[data-turno]');
@@ -1052,7 +1267,16 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
   $('tab-historial').onclick = async () => { await pintarHistorial(); mostrar('historial'); };
   $('in-buscar').addEventListener('input', buscar);
   $('btn-det-volver').onclick = async () => { await pintarHistorial(); detalleId = null; mostrar('historial'); };
-  $('btn-det-compartir').onclick = async () => { const r = await recGet(detalleId); if (r) instruccionesSubir(r, (ok) => { if (ok) abrirDetalle(r.id); }); };
+  $('btn-det-compartir').onclick = async () => {
+    const r = await recGet(detalleId);
+    if (!r) return;
+    if (await odListo()) { await encolar(r.id); procesarCola(true); return; }
+    instruccionesSubir(r, (ok) => { if (ok) abrirDetalle(r.id); });
+  };
+  $('btn-onedrive').onclick = menuOneDrive;
+  window.addEventListener('online', () => procesarCola());
+  $('btn-det-excel').onclick = async () => { const r = await recGet(detalleId); if (r) compartirExcelDia(r.fecha); };
+  $('btn-det-zip').onclick = async () => { const r = await recGet(detalleId); if (r) bajarZipDia(r.fecha); };
   $('visor').onclick = () => $('visor').classList.add('hidden');
   $('modal').addEventListener('click', (e) => { if (e.target.id === 'modal') $('modal').classList.add('hidden'); });
 
@@ -1079,7 +1303,201 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     $('m-restaurar-est').onclick = async () => { ESTADOS = ESTADOS_BASE.slice(); await kvSet('estados', ESTADOS); pintarEditorEstados(); };
   }
 
-  window.__lockers = { crearPDF, recTodos, kvGet };
+  function b64url(bytes) { let t = ''; bytes.forEach((b) => { t += String.fromCharCode(b); }); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function redirectUri() { return location.origin + location.pathname; }
+
+  async function odEstado() { return (await kvGet('onedrive')) || {}; }
+  async function odGuardar(cambios) { const o = Object.assign(await odEstado(), cambios); await kvSet('onedrive', o); return o; }
+
+  async function pintarBotonOD() {
+    if (!db) return;
+    const o = await odEstado();
+    const b = $('btn-onedrive');
+    if (!b) return;
+    b.textContent = o.carpeta ? `☁️ OneDrive: sube solo a "${o.carpeta.nombre}"` : (o.refresh ? '☁️ OneDrive: falta elegir la carpeta' : '☁️ Conectar OneDrive');
+  }
+
+  async function odConectar(volverA) {
+    if (!MS_CLIENT) { toast('Falta poner el ID de la app de Microsoft en el admin', 4000); return; }
+    const verificador = b64url(crypto.getRandomValues(new Uint8Array(48)));
+    const reto = b64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verificador))));
+    const estado = b64url(crypto.getRandomValues(new Uint8Array(16)));
+    await odGuardar({ verificador, estado, volverA: volverA || 'carpeta', tenant: MS_TENANT, cliente: MS_CLIENT });
+    const q = new URLSearchParams({ client_id: MS_CLIENT, response_type: 'code', redirect_uri: redirectUri(), response_mode: 'query', scope: MS_SCOPES, code_challenge: reto, code_challenge_method: 'S256', state: estado, prompt: 'select_account' });
+    location.href = `${MS_LOGIN}/${MS_TENANT}/oauth2/v2.0/authorize?${q}`;
+  }
+
+  async function odPedirToken(cuerpo, o) {
+    const r = await fetch(`${MS_LOGIN}/${o.tenant || MS_TENANT}/oauth2/v2.0/token`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(Object.assign({ client_id: o.cliente || MS_CLIENT, scope: MS_SCOPES }, cuerpo)).toString() });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error_description || d.error || String(r.status));
+    return odGuardar({ token: d.access_token, vence: Date.now() + (Number(d.expires_in) - 120) * 1000, refresh: d.refresh_token || o.refresh });
+  }
+
+  async function odRegreso() {
+    const q = new URLSearchParams(location.search);
+    if (!q.get('code') && !q.get('error')) return false;
+    history.replaceState(null, '', redirectUri());
+    const o = await odEstado();
+    if (q.get('error')) { toast('No se conectó OneDrive: ' + (q.get('error_description') || q.get('error')).slice(0, 120), 6000); return true; }
+    if (q.get('state') !== o.estado) { toast('La conexión con OneDrive no coincidió. Probá de nuevo.', 5000); return true; }
+    try {
+      await odPedirToken({ grant_type: 'authorization_code', code: q.get('code'), redirect_uri: redirectUri(), code_verifier: o.verificador }, o);
+      const yo = await gfetch('/me?$select=displayName,userPrincipalName,mail');
+      await odGuardar({ cuenta: yo.userPrincipalName || yo.mail || yo.displayName || '', verificador: null, estado: null });
+      toast('OneDrive conectado ✔');
+      const o2 = await odEstado();
+      if (!o2.carpeta) setTimeout(() => abrirElegirCarpeta(), 300);
+      else setTimeout(procesarCola, 500);
+    } catch (e) { toast('No se pudo conectar OneDrive: ' + e.message.slice(0, 120), 6000); }
+    return true;
+  }
+
+  async function odToken() {
+    let o = await odEstado();
+    if (o.token && Date.now() < o.vence) return o.token;
+    if (!o.refresh) throw new Error('sin_conexion');
+    try { o = await odPedirToken({ grant_type: 'refresh_token', refresh_token: o.refresh }, o); }
+    catch (e) { await odGuardar({ token: null, refresh: null }); throw new Error('reconectar'); }
+    return o.token;
+  }
+
+  async function gfetch(ruta, opciones) {
+    const op = opciones || {};
+    const hacer = async () => fetch(ruta.startsWith('http') ? ruta : GRAPH + ruta, { method: op.method || 'GET', headers: Object.assign({ Authorization: 'Bearer ' + await odToken() }, op.tipo ? { 'Content-Type': op.tipo } : {}), body: op.body });
+    let r = await hacer();
+    if (r.status === 401) { await odGuardar({ token: null }); r = await hacer(); }
+    if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error((d.error && (d.error.message || d.error.code)) || String(r.status)); }
+    return r.status === 204 ? null : r.json();
+  }
+
+  let odNav = [];
+  async function abrirElegirCarpeta() {
+    const o = await odEstado();
+    if (!o.refresh) return odConectar('carpeta');
+    odNav = [];
+    pintarElegirCarpeta();
+  }
+  async function pintarElegirCarpeta() {
+    const caja = $('modal-caja');
+    const actual = odNav[odNav.length - 1];
+    caja.innerHTML = `<h3>Elegí la carpeta de los recorridos</h3><div class="od-ruta">${esc(['OneDrive', ...odNav.map((x) => x.nombre)].join(' › '))}</div><div class="od-lista" id="od-lista"><div class="vacio">Cargando...</div></div>
+      ${actual ? '<button type="button" class="boton" id="od-usar">Usar esta carpeta</button><button type="button" class="boton claro" id="od-atras">‹ Atrás</button>' : ''}
+      <button type="button" class="boton claro" id="od-cerrar">Cancelar</button>`;
+    $('modal').classList.remove('hidden');
+    $('od-cerrar').onclick = () => $('modal').classList.add('hidden');
+    if (actual) {
+      $('od-atras').onclick = () => { odNav.pop(); pintarElegirCarpeta(); };
+      $('od-usar').onclick = async () => {
+        await odGuardar({ carpeta: { driveId: actual.driveId, id: actual.id, nombre: actual.nombre, ruta: odNav.map((x) => x.nombre).join(' › ') } });
+        $('modal').classList.add('hidden');
+        toast(`Listo: todo se va a subir solo a "${actual.nombre}"`, 3500);
+        pintarBotonOD();
+        procesarCola();
+      };
+    }
+    try {
+      let lista = [];
+      if (!actual) {
+        const mio = await gfetch('/me/drive/root/children?$top=200&$select=id,name,folder,parentReference');
+        lista = mio.value.filter((x) => x.folder).map((x) => ({ id: x.id, driveId: x.parentReference.driveId, nombre: x.name }));
+        try {
+          const comp = await gfetch('/me/drive/sharedWithMe');
+          comp.value.filter((x) => x.remoteItem && x.remoteItem.folder).forEach((x) => lista.push({ id: x.remoteItem.id, driveId: x.remoteItem.parentReference.driveId, nombre: x.name, compartida: true }));
+        } catch (e) {}
+      } else {
+        const d = await gfetch(`/drives/${actual.driveId}/items/${actual.id}/children?$top=200&$select=id,name,folder,parentReference`);
+        lista = d.value.filter((x) => x.folder).map((x) => ({ id: x.id, driveId: x.parentReference.driveId || actual.driveId, nombre: x.name }));
+      }
+      $('od-lista').innerHTML = lista.length ? lista.map((x, i) => `<button type="button" class="od-item" data-od="${i}">📁 ${esc(x.nombre)}${x.compartida ? ' <span class="etq">compartida</span>' : ''}</button>`).join('') : '<div class="vacio">No hay carpetas aquí.</div>';
+      $('od-lista').onclick = (e) => { const b = e.target.closest('[data-od]'); if (!b) return; odNav.push(lista[Number(b.dataset.od)]); pintarElegirCarpeta(); };
+    } catch (e) {
+      $('od-lista').innerHTML = `<div class="vacio">${e.message === 'reconectar' ? 'Hay que volver a conectar OneDrive.' : 'No se pudieron cargar las carpetas: ' + esc(e.message)}</div>`;
+    }
+  }
+
+  async function menuOneDrive() {
+    const o = await odEstado();
+    const caja = $('modal-caja');
+    if (!MS_CLIENT) {
+      caja.innerHTML = `<h3>OneDrive</h3><p>Para que suba solo, primero hay que poner el ID de la app de Microsoft en el admin de lockers. Mientras tanto se sube con <b>Compartir</b>.</p><button type="button" class="boton claro" id="od-cerrar">Cerrar</button>`;
+    } else if (!o.refresh) {
+      caja.innerHTML = `<h3>Conectar OneDrive</h3><p>Entrás una vez con la cuenta de Microsoft que tiene acceso a la carpeta, elegís la carpeta y listo: cada recorrido se sube solo y se crean las carpetas por fecha, turno y estado.</p><button type="button" class="boton" id="od-conectar">Conectar con Microsoft</button><button type="button" class="boton claro" id="od-cerrar">Cancelar</button>`;
+    } else {
+      const cola = (await kvGet('colaSubida')) || [];
+      caja.innerHTML = `<h3>OneDrive</h3><div class="od-estado ${o.carpeta ? 'ok' : ''}">${o.cuenta ? `Cuenta: <b>${esc(o.cuenta)}</b><br>` : ''}${o.carpeta ? `Sube solo a: <b>${esc(o.carpeta.ruta || o.carpeta.nombre)}</b>` : 'Falta elegir la carpeta.'}${cola.length ? `<br>Pendientes de subir: <b>${cola.length}</b>` : ''}</div>
+        <button type="button" class="boton" id="od-carpeta">${o.carpeta ? 'Cambiar carpeta' : 'Elegir carpeta'}</button>
+        ${cola.length ? '<button type="button" class="boton osc" id="od-reintentar">Subir pendientes ahora</button>' : ''}
+        <button type="button" class="boton claro" id="od-salir">Desconectar OneDrive</button>
+        <button type="button" class="boton claro" id="od-cerrar">Cerrar</button>`;
+    }
+    $('modal').classList.remove('hidden');
+    $('od-cerrar').onclick = () => $('modal').classList.add('hidden');
+    if ($('od-conectar')) $('od-conectar').onclick = () => odConectar('carpeta');
+    if ($('od-carpeta')) $('od-carpeta').onclick = abrirElegirCarpeta;
+    if ($('od-reintentar')) $('od-reintentar').onclick = () => { $('modal').classList.add('hidden'); procesarCola(true); };
+    if ($('od-salir')) $('od-salir').onclick = () => confirmar('¿Desconectar OneDrive?', 'Se deja de subir solo. Lo que ya se subió se queda en OneDrive.', 'Sí, desconectar', async () => { await kvSet('onedrive', {}); pintarBotonOD(); toast('OneDrive desconectado'); }, true);
+  }
+
+  function rutaGraph(partes) { return partes.map((x) => encodeURIComponent(x)).join('/'); }
+  async function subirArchivo(carpeta, ruta, datos, tipo) {
+    return gfetch(`/drives/${carpeta.driveId}/items/${carpeta.id}:/${rutaGraph(ruta)}:/content?@microsoft.graph.conflictBehavior=replace`, { method: 'PUT', body: datos, tipo });
+  }
+
+  async function subirRecorrido(r, carpeta, avance) {
+    const raiz = fechaArchivo(r.fecha);
+    const turno = `Turno ${infoTurno(r).nombre}`;
+    const tareas = [];
+    tareas.push(async () => subirArchivo(carpeta, [raiz, turno, `Reporte ${nombreCarpeta(r)}.pdf`], await crearPDF(r), 'application/pdf'));
+    for (const it of r.items) {
+      for (let i = 0; i < it.fotos.length; i++) {
+        const fid = it.fotos[i];
+        Array.from(new Set(it.estados.map(carpetaEstado))).forEach((c) => {
+          tareas.push(async () => { const f = await fotoGet(fid); if (f && f.blob) await subirArchivo(carpeta, [raiz, turno, c, `Locker ${it.n} - ${i + 1}.jpg`], f.blob, 'image/jpeg'); });
+        });
+      }
+    }
+    tareas.push(async () => { const x = await crearExcelDia(r.fecha); await subirArchivo(carpeta, [raiz, x.name], x, x.type); });
+    for (let k = 0; k < tareas.length; k++) { avance(k, tareas.length); await tareas[k](); }
+    avance(tareas.length, tareas.length);
+  }
+
+  async function encolar(id) {
+    const cola = (await kvGet('colaSubida')) || [];
+    if (!cola.includes(id)) cola.push(id);
+    await kvSet('colaSubida', cola);
+  }
+
+  async function odListo() { const o = await odEstado(); return !!(MS_CLIENT && o.refresh && o.carpeta); }
+
+  async function procesarCola(avisar) {
+    if (subiendo || !db) return;
+    const o = await odEstado();
+    let cola = (await kvGet('colaSubida')) || [];
+    if (!cola.length || !MS_CLIENT || !o.refresh || !o.carpeta) return;
+    if (!navigator.onLine) { if (avisar) toast('Sin internet. Se sube solo cuando vuelva la señal.', 3500); return; }
+    subiendo = true;
+    try {
+      while (cola.length) {
+        const r = await recGet(cola[0]);
+        if (r) {
+          await subirRecorrido(r, o.carpeta, (k, n) => toast(`☁️ Subiendo Turno ${infoTurno(r).nombre}: ${k} de ${n} archivos`, 60000));
+          r.compartido = Date.now();
+          r.onedrive = Date.now();
+          await recPut(r);
+        }
+        cola = cola.slice(1);
+        await kvSet('colaSubida', cola);
+      }
+      toast('☁️ Todo subido a OneDrive ✔', 3500);
+      if (vista === 'historial') pintarHistorial();
+    } catch (e) {
+      if (e.message === 'reconectar' || e.message === 'sin_conexion') toast('Hay que volver a conectar OneDrive (botón ☁️ en el inicio). Lo pendiente se sube después.', 6000);
+      else toast('No se pudo subir todavía (' + e.message.slice(0, 80) + '). Se reintenta solo.', 6000);
+    } finally { subiendo = false; pintarBotonOD(); }
+  }
+
+  window.__lockers = { crearPDF, recTodos, kvGet, crearExcelDia, crearZipDia };
 
   (async () => {
     tic();
@@ -1108,7 +1526,9 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     irRecorrido();
     if (actual && actual.items.length) toast(`Seguís con el recorrido de ${actual.oficial}`);
     if (db) {
-      cargarConfig();
+      await odRegreso();
+      pintarBotonOD();
+      cargarConfig().then(() => procesarCola());
       setInterval(cargarConfig, 3 * 60000);
       document.addEventListener('visibilitychange', () => { if (!document.hidden) cargarConfig(); });
     }
