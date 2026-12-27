@@ -149,7 +149,6 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
       <div class="ayuda" id="ayuda-turnos">Se escoge solo según la hora. Si hace falta, tocá otro.</div>
     </div>
     <button class="boton" id="btn-empezar" type="button">Empezar recorrido</button>
-    <button class="boton claro" id="btn-estados" type="button">⚙️ Editar estados y códigos</button>
     <button class="boton claro" id="btn-onedrive" type="button">☁️ OneDrive</button>
   </main>
 
@@ -1230,19 +1229,11 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     if (ed) { editarLocker(ed.dataset.editar); return; }
     const bo = t.closest('[data-borrar]');
     if (bo) { borrarLocker(bo.dataset.borrar); return; }
-    const qe = t.closest('[data-quitar-estado]');
-    if (qe) {
-      if (ESTADOS.length <= 1) { toast('Tiene que quedar al menos un estado'); return; }
-      ESTADOS.splice(Number(qe.dataset.quitarEstado), 1);
-      kvSet('estados', ESTADOS).then(pintarEditorEstados);
-      return;
-    }
     const rec = t.closest('[data-rec]');
     if (rec) { abrirDetalle(rec.dataset.rec); return; }
   });
 
   $('btn-empezar').onclick = empezar;
-  $('btn-estados').onclick = pintarEditorEstados;
   $('btn-galeria').onclick = () => $('in-foto-galeria').click();
   $('in-foto').onchange = async (e) => { await agregarFotos(e.target.files); e.target.value = ''; };
   $('in-foto-galeria').onchange = async (e) => { await agregarFotos(e.target.files); e.target.value = ''; };
@@ -1279,29 +1270,6 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
   $('btn-det-zip').onclick = async () => { const r = await recGet(detalleId); if (r) bajarZipDia(r.fecha); };
   $('visor').onclick = () => $('visor').classList.add('hidden');
   $('modal').addEventListener('click', (e) => { if (e.target.id === 'modal') $('modal').classList.add('hidden'); });
-
-  function pintarEditorEstados() {
-    $('modal-caja').innerHTML = `<h3>Estados y códigos</h3>
-      <p style="font-size:13px;color:#64748b">Estos son los botones que salen al anotar un locker. El código es opcional.</p>
-      <div style="max-height:46vh;overflow:auto">${ESTADOS.map((e, i) => `<div class="est-fila"><span class="cod">${esc(e.c || '–')}</span><span>${esc(e.n)}</span><button type="button" data-quitar-estado="${i}" aria-label="Quitar ${esc(e.n)}">✕</button></div>`).join('')}</div>
-      <div class="est-add"><input id="nuevo-cod" placeholder="Código" maxlength="4" style="width:84px;text-transform:uppercase"><input id="nuevo-est" placeholder="Ej: Bisagra dañada" maxlength="30" style="flex:1"></div>
-      <button type="button" class="boton osc" id="m-agregar-est">+ Agregar estado</button>
-      <button type="button" class="boton claro" id="m-restaurar-est">Volver a los de fábrica</button>
-      <button type="button" class="boton" id="m-listo-est">Listo</button>`;
-    $('modal').classList.remove('hidden');
-    $('m-listo-est').onclick = () => { $('modal').classList.add('hidden'); chipsEstado(); };
-    $('m-agregar-est').onclick = async () => {
-      const n = $('nuevo-est').value.trim().replace(/\s+/g, ' ');
-      const c = $('nuevo-cod').value.trim().toUpperCase();
-      if (!n) { toast('Escribí el nombre del estado'); return; }
-      if (ESTADOS.some((e) => e.n.toLowerCase() === n.toLowerCase())) { toast('Ese estado ya existe'); return; }
-      if (c && ESTADOS.some((e) => e.c === c)) { toast(`El código ${c} ya lo usa otro estado`); return; }
-      ESTADOS.push({ c, n });
-      await kvSet('estados', ESTADOS);
-      pintarEditorEstados();
-    };
-    $('m-restaurar-est').onclick = async () => { ESTADOS = ESTADOS_BASE.slice(); await kvSet('estados', ESTADOS); pintarEditorEstados(); };
-  }
 
   function b64url(bytes) { let t = ''; bytes.forEach((b) => { t += String.fromCharCode(b); }); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   function redirectUri() { return location.origin + location.pathname; }
@@ -1514,7 +1482,9 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
       actual = (await kvGet('actual')) || null;
       const guardados = await kvGet('estados');
-      if (Array.isArray(guardados) && guardados.length) ESTADOS = guardados.filter((e) => e && e.n);
+      const deAdmin = await kvGet('estadosTs');
+      if (deAdmin && Array.isArray(guardados) && guardados.length) ESTADOS = guardados.filter((e) => e && e.n);
+      else await kvDel('estados');
       const cfgLocal = await kvGet('config');
       if (cfgLocal) aplicarConfig(cfgLocal, false);
       await limpiezaFotos();
