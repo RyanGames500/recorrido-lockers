@@ -37,7 +37,8 @@ var LK_VERSION = 1;
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icono-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Recorrido de Lockers</title>
+<title>Control de Casilleros</title>
+<meta name="description" content="Control de Casilleros (antes Recorrido de Lockers)">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{--fondo:#f1f5f9;--card:#fff;--linea:#e2e8f0;--texto:#0f172a;--suave:#64748b;--osc:#0f172a;--acento:#f59e0b;--rojo:#dc2626}
@@ -251,7 +252,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
   <header>
     <div class="cab">
       <div>
-        <h1 id="cab-tit">Recorrido de Lockers</h1>
+        <h1 id="cab-tit">Control de Casilleros</h1>
         <div class="sub" id="cab-sub">Seguridad</div>
       </div>
       <div class="reloj"><b id="hora">--:--:--</b><div id="fecha"></div></div>
@@ -439,16 +440,16 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
   let TURNOS = turnosDe(TURNOS_BASE);
   let CAMPOS = [];
   const AREAS_BASE = [
-    { id: 'principal', nombre: 'Principal', tipo: 'libre' },
-    { id: 'bambury', nombre: 'Bambury', tipo: 'cuadros', desde: 1, hasta: 60, quitar: [], agregar: [] },
-    { id: 'pigmentos', nombre: 'Pigmentos', tipo: 'cuadros', desde: 1, hasta: 40, quitar: [], agregar: [] }
+    { id: 'principal', nombre: 'Casilleros Ducha', tipo: 'libre' },
+    { id: 'bambury', nombre: 'Casilleros Bambury', tipo: 'cuadros', desde: 1, hasta: 60, quitar: [], agregar: [] },
+    { id: 'pigmentos', nombre: 'Casilleros Pigmentos', tipo: 'cuadros', desde: 1, hasta: 40, quitar: [], agregar: [] }
   ];
   let AREAS = AREAS_BASE.map((a) => ({ ...a }));
   let areaActual = 'principal';
   function areaPorId(id) { return AREAS.find((a) => a.id === id) || null; }
   function areaPrincipalId() { const a = AREAS.find((x) => x.tipo === 'libre') || AREAS[0]; return a ? a.id : 'principal'; }
   function itemArea(it) { return it.area || 'principal'; }
-  function nombreArea(it) { const a = areaPorId(itemArea(it)); return a ? a.nombre : (it.areaNombre || 'Principal'); }
+  function nombreArea(it) { const a = areaPorId(itemArea(it)); return a ? a.nombre : (it.areaNombre || 'Casilleros Ducha'); }
   function esPrincipal(it) { return itemArea(it) === 'principal'; }
   function numerosArea(a) {
     if (!a || a.tipo !== 'cuadros') return [];
@@ -812,7 +813,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     pintarEditorPerfil();
     mostrar('perfil');
     $('cab-tit').textContent = p ? 'Mi perfil' : 'Crear mi perfil';
-    $('cab-sub').textContent = 'Recorrido de Lockers';
+    $('cab-sub').textContent = 'Control de Casilleros';
   }
 
   function pintarEditorPerfil() {
@@ -896,7 +897,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
       tag.textContent = `TURNO ${t.nombre}${t.parte ? ' · ' + t.parte.toUpperCase() : ''}`;
       tag.classList.remove('hidden');
     } else {
-      $('cab-tit').textContent = 'Recorrido de Lockers';
+      $('cab-tit').textContent = 'Control de Casilleros';
       $('cab-sub').textContent = 'Seguridad';
       const t = turnoPorId(turnoElegido || turnoSegunHora(new Date()).id);
       tag.textContent = `TURNO ${t.nombre}${t.parte ? ' · ' + t.parte.toUpperCase() : ''}`;
@@ -928,7 +929,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
       mostrar('entrar');
       reportarAparato();
       if (versionRemota && Number(versionRemota.v) > LK_VERSION) setTimeout(revisarVersion, 1500);
-      $('cab-tit').textContent = 'Recorrido de Lockers';
+      $('cab-tit').textContent = 'Control de Casilleros';
       $('cab-sub').textContent = 'Entrá con tu perfil';
       return;
     }
@@ -1689,7 +1690,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     }
     nuevaPagina();
     const total = paginas.length;
-    paginas.forEach((p, i) => p.push(`0.5 0.55 0.6 rg BT /F1 9 Tf ${M} 22 Td (${pdfTexto(`Recorrido de Lockers · ${fechaArchivo(r.fecha)} · Turno ${t.corto} · Página ${i + 1} de ${total}`)}) Tj ET`));
+    paginas.forEach((p, i) => p.push(`0.5 0.55 0.6 rg BT /F1 9 Tf ${M} 22 Td (${pdfTexto(`Control de Casilleros · ${fechaArchivo(r.fecha)} · Turno ${t.corto} · Página ${i + 1} de ${total}`)}) Tj ET`));
 
     const objetos = [];
     const agregar = (contenido) => { objetos.push(contenido); return objetos.length; };

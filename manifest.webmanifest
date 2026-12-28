@@ -1,7 +1,7 @@
 {
-  "name": "Recorrido de Lockers",
-  "short_name": "Lockers",
-  "description": "Recorrido de lockers por turno con fotos y reporte",
+  "name": "Control de Casilleros",
+  "short_name": "Casilleros",
+  "description": "Control de casilleros por turno con fotos y reporte",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
