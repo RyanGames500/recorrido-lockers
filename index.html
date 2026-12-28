@@ -141,6 +141,54 @@ html.oscuro .extra{color:#cbd5e1}
 html.oscuro .e0{background:#3b2414;color:#fdba74}html.oscuro .e1,html.oscuro .e5{background:#3b1517;color:#fca5a5}html.oscuro .e2{background:#3a2e0c;color:#fde047}html.oscuro .e3{background:#1e1f4a;color:#a5b4fc}html.oscuro .e4{background:#3b1530;color:#f9a8d4}html.oscuro .e6{background:#12284a;color:#93c5fd}html.oscuro .e7{background:#2c1748;color:#d8b4fe}html.oscuro .e8{background:#0f2e1f;color:#86efac}html.oscuro .e9{background:#1f2a36;color:#cbd5e1}
 html.oscuro .etq{background:#0f2e1f;color:#86efac}
 html.oscuro .etq.pend{background:#3b1517;color:#fca5a5}
+.areas-tabs{display:flex;gap:6px}
+.areas-tabs:empty{display:none}
+.areas-tabs button{flex:1;min-width:0;padding:9px 4px;border-radius:12px;background:var(--card);border:1.5px solid #cbd5e1;font-weight:800;font-size:13px;color:#334155;line-height:1.15}
+.areas-tabs button small{display:block;font-size:10.5px;font-weight:600;opacity:.75;margin-top:2px}
+.areas-tabs button.on{background:var(--osc);color:#fff;border-color:var(--osc)}
+.grid-lk{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px}
+.cuadro{aspect-ratio:1;border:1.5px solid #cbd5e1;border-radius:10px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#334155;padding:0}
+.cuadro small{font-size:9.5px;font-weight:800;margin-top:1px}
+.cuadro.anot{border-width:2px}
+.grid-lk .cuadro.anot.e0{background:#ffedd5;color:#c2410c;border-color:#fdba74}.grid-lk .cuadro.anot.e1{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}.grid-lk .cuadro.anot.e2{background:#fef3c7;color:#a16207;border-color:#fcd34d}.grid-lk .cuadro.anot.e3{background:#e0e7ff;color:#4338ca;border-color:#a5b4fc}.grid-lk .cuadro.anot.e4{background:#fce7f3;color:#be185d;border-color:#f9a8d4}.grid-lk .cuadro.anot.e5{background:#fee2e2;color:#991b1b;border-color:#f87171}.grid-lk .cuadro.anot.e6{background:#dbeafe;color:#1d4ed8;border-color:#93c5fd}.grid-lk .cuadro.anot.e7{background:#f3e8ff;color:#7e22ce;border-color:#d8b4fe}.grid-lk .cuadro.anot.e8{background:#dcfce7;color:#15803d;border-color:#86efac}.grid-lk .cuadro.anot.e9{background:#e2e8f0;color:#334155;border-color:#94a3b8}html.oscuro .grid-lk .cuadro.anot.e0{background:#3b2414;color:#fdba74;border-color:#fdba74}html.oscuro .grid-lk .cuadro.anot.e1{background:#3b1517;color:#fca5a5;border-color:#fca5a5}html.oscuro .grid-lk .cuadro.anot.e2{background:#3a2e0c;color:#fde047;border-color:#fde047}html.oscuro .grid-lk .cuadro.anot.e3{background:#1e1f4a;color:#a5b4fc;border-color:#a5b4fc}html.oscuro .grid-lk .cuadro.anot.e4{background:#3b1530;color:#f9a8d4;border-color:#f9a8d4}html.oscuro .grid-lk .cuadro.anot.e5{background:#3b1517;color:#fca5a5;border-color:#fca5a5}html.oscuro .grid-lk .cuadro.anot.e6{background:#12284a;color:#93c5fd;border-color:#93c5fd}html.oscuro .grid-lk .cuadro.anot.e7{background:#2c1748;color:#d8b4fe;border-color:#d8b4fe}html.oscuro .grid-lk .cuadro.anot.e8{background:#0f2e1f;color:#86efac;border-color:#86efac}html.oscuro .grid-lk .cuadro.anot.e9{background:#1f2a36;color:#cbd5e1;border-color:#cbd5e1}
+.grid-lk .cuadro.anot{padding:0;border-radius:10px;font-size:15px;white-space:normal}
+.hoja-fondo{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:15}
+#form-locker{display:flex;flex-direction:column;gap:12px}
+#form-locker.hoja{position:fixed;left:0;right:0;bottom:0;z-index:16;max-height:88vh;overflow:auto;background:var(--fondo);border-radius:18px 18px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;box-shadow:0 -10px 40px rgba(0,0,0,.3)}
+#form-locker.oculto{display:none}
+.hoja-cab{display:flex;align-items:center;justify-content:space-between}
+.hoja-cab h3{font-size:18px}
+.hoja-cab button{width:36px;height:36px;border-radius:10px;background:var(--card);border:1px solid var(--linea);font-size:15px}
+.area-et{display:inline-block;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:#e0f2fe;color:#0369a1;margin-right:4px;white-space:nowrap}
+html.oscuro .areas-tabs button,html.oscuro .cuadro{border-color:#2d3a4a;color:var(--texto)}
+html.oscuro .areas-tabs button.on{background:#f59e0b;color:#0f172a;border-color:#f59e0b}
+html.oscuro .area-et{background:#0c2a3f;color:#7dd3fc}
+html.personal header{color:#fff}
+html.personal.est-degradado header{background:linear-gradient(135deg,var(--acento-osc) 0%,#0b1220 70%)}
+html.personal.est-liso header{background:var(--acento-osc)}
+html.personal.est-brillo header{background:radial-gradient(circle at 85% -20%,var(--acento-claro) 0%,var(--acento) 18%,var(--acento-osc) 52%,#05080c 100%)}
+html.personal.est-brillo header:after{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.18) 1px,transparent 1.5px);background-size:14px 14px;opacity:.6}
+html.personal header>*{position:relative;z-index:1}
+html.personal .turno-tag{background:var(--acento);color:var(--acento-txt)}
+html.personal .boton:not(.claro):not(.osc){background:var(--acento);color:var(--acento-txt)}
+html.personal .boton.osc{background:var(--acento-osc);color:#fff}
+html.personal .chip.on,html.personal .areas-tabs button.on{background:var(--acento);color:var(--acento-txt);border-color:var(--acento)}
+html.personal .chip.on .cod{background:rgba(0,0,0,.18);color:inherit}
+html.personal nav button.on{color:var(--acento)}
+html.personal .campo:focus{border-color:var(--acento)}
+html.personal .card{border-color:var(--acento-suave)}
+html.personal .mi-perfil{background:linear-gradient(120deg,var(--acento) 0%,var(--acento-osc) 100%);border:0;color:#fff;box-shadow:0 8px 24px var(--acento-suave)}
+html.personal .mi-perfil .dat small{color:rgba(255,255,255,.8)}
+html.personal .mi-perfil .boton.claro{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff}
+html.personal .mi-perfil .av{box-shadow:0 0 0 3px rgba(255,255,255,.9),0 0 0 6px rgba(255,255,255,.25)}
+html.personal .version-banner .boton{background:#059669;color:#fff}
+.perfil-btn{background:linear-gradient(180deg,var(--c-suave,transparent) 0%,var(--card) 60%)}
+.paleta button.mas-color{background:conic-gradient(#ef4444,#f59e0b,#eab308,#22c55e,#06b6d4,#3b82f6,#a855f7,#ec4899,#ef4444);position:relative;overflow:hidden}
+.paleta button.mas-color input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.estilos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.estilos button{border-radius:12px;height:58px;color:#fff;font-weight:800;font-size:13px;border:3px solid transparent;display:flex;align-items:flex-end;padding:6px 8px;position:relative;overflow:hidden}
+.estilos button.on{border-color:var(--texto)}
+.estilos button span{position:relative;z-index:1}
 .anuncio{margin:12px 14px 0;background:#0f172a;color:#fde68a;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;white-space:pre-wrap}
 .anuncio b{color:#f59e0b}
 .cx{margin-bottom:12px}
@@ -214,9 +262,10 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
   <div id="anuncio" class="anuncio hidden"></div>
   <div id="version-banner" class="version-banner hidden"><div style="flex:1"><b>Hay una versión nueva de la app</b><span id="version-nota"></span></div><button type="button" class="boton" id="btn-actualizar">Actualizar</button></div>
   <main id="v-entrar" class="hidden">
-    <div class="card bienvenida"><div class="tit">¿Quién hace el recorrido?</div><div class="ayuda" style="margin-top:0">Tocá tu perfil y poné tu contraseña.</div></div>
+    <div class="card bienvenida"><div class="tit">¿Quién hace el recorrido?</div><div class="ayuda" style="margin-top:0">Tocá tu perfil, o si no sale en este cel, entrá con tu ID.</div></div>
     <div id="lista-perfiles" class="perfiles"></div>
-    <button class="boton" id="btn-nuevo-perfil" type="button">+ Crear mi perfil</button>
+    <button class="boton" id="btn-entrar-id" type="button">🔑 Entrar con mi ID</button>
+    <button class="boton claro" id="btn-nuevo-perfil" type="button">+ Crear mi perfil</button>
     <button class="boton claro" id="btn-onedrive-entrar" type="button">☁️ OneDrive</button>
   </main>
 
@@ -237,6 +286,10 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     <div class="card">
       <div class="tit">Tu color</div>
       <div class="paleta" id="pf-paleta"></div>
+    </div>
+    <div class="card">
+      <div class="tit">Estilo del encabezado</div>
+      <div class="estilos" id="pf-estilos"></div>
     </div>
     <div class="card">
       <div class="tit">Tema de la app</div>
@@ -266,7 +319,16 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
   </main>
 
   <main id="v-recorrido" class="hidden">
-    <div class="card">
+    <div class="areas-tabs" id="areas-tabs"></div>
+    <div class="card hidden" id="card-cuadros">
+      <div class="tit" style="display:flex;justify-content:space-between"><span id="cuadros-tit"></span><span id="cuadros-cant"></span></div>
+      <div class="grid-lk" id="grid-lk"></div>
+      <div class="ayuda">Tocá un locker para anotarlo. Los de color ya están anotados.</div>
+    </div>
+    <div id="hoja-fondo" class="hoja-fondo hidden"></div>
+    <div id="form-locker">
+    <div class="hoja-cab hidden" id="hoja-cab"><h3 id="hoja-tit"></h3><button type="button" id="hoja-cerrar" aria-label="Cerrar">✕</button></div>
+    <div class="card" id="card-numero">
       <div class="tit">Número de locker</div>
       <input id="in-locker" class="campo grande" inputmode="numeric" maxlength="8" placeholder="000" autocomplete="off">
       <div class="ayuda hidden" id="aviso-repetido"></div>
@@ -287,6 +349,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     <input id="in-nota" class="campo" placeholder="Nota del locker (opcional)" maxlength="200">
     <button class="boton osc" id="btn-guardar-locker" type="button">Guardar locker</button>
     <button class="boton claro hidden" id="btn-cancelar-edicion" type="button">Cancelar cambios</button>
+    </div>
 
     <div class="card">
       <div class="tit" id="tit-anotados">Anotados en este recorrido</div>
@@ -375,6 +438,27 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
   }
   let TURNOS = turnosDe(TURNOS_BASE);
   let CAMPOS = [];
+  const AREAS_BASE = [
+    { id: 'principal', nombre: 'Principal', tipo: 'libre' },
+    { id: 'bambury', nombre: 'Bambury', tipo: 'cuadros', desde: 1, hasta: 60, quitar: [], agregar: [] },
+    { id: 'pigmentos', nombre: 'Pigmentos', tipo: 'cuadros', desde: 1, hasta: 40, quitar: [], agregar: [] }
+  ];
+  let AREAS = AREAS_BASE.map((a) => ({ ...a }));
+  let areaActual = 'principal';
+  function areaPorId(id) { return AREAS.find((a) => a.id === id) || null; }
+  function areaPrincipalId() { const a = AREAS.find((x) => x.tipo === 'libre') || AREAS[0]; return a ? a.id : 'principal'; }
+  function itemArea(it) { return it.area || 'principal'; }
+  function nombreArea(it) { const a = areaPorId(itemArea(it)); return a ? a.nombre : (it.areaNombre || 'Principal'); }
+  function esPrincipal(it) { return itemArea(it) === 'principal'; }
+  function numerosArea(a) {
+    if (!a || a.tipo !== 'cuadros') return [];
+    const set = new Set();
+    for (let i = Number(a.desde) || 1; i <= (Number(a.hasta) || 0) && set.size < 2000; i++) set.add(String(i));
+    (a.quitar || []).forEach((x) => set.delete(String(x)));
+    (a.agregar || []).forEach((x) => { if (String(x).trim()) set.add(String(x).trim()); });
+    return Array.from(set).sort((x, y) => (Number(x) - Number(y)) || x.localeCompare(y));
+  }
+  function limpiarNombre(t) { return String(t || '').replace(/[\\/:*?"<>|]/g, '').trim() || 'Area'; }
   let ANUNCIO = '';
   let camposVal = {};
   let MS_CLIENT = '';
@@ -386,17 +470,36 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
   const DB_URL = 'https://romanacontrol-default-rtdb.firebaseio.com';
   let PERMITIDOS = {};
   let RESETS = {};
-  const COLORES = ['#f59e0b', '#ef4444', '#ec4899', '#a855f7', '#6366f1', '#3b82f6', '#06b6d4', '#10b981', '#84cc16', '#64748b'];
+  const COLORES = ['#f59e0b', '#f97316', '#ef4444', '#e11d48', '#ec4899', '#d946ef', '#a855f7', '#8b5cf6', '#6366f1', '#3b82f6', '#0ea5e9', '#06b6d4', '#14b8a6', '#10b981', '#22c55e', '#84cc16', '#eab308', '#a16207', '#64748b', '#1f2937'];
+  const ESTILOS = [{ id: 'degradado', nombre: 'Degradado' }, { id: 'liso', nombre: 'Liso' }, { id: 'brillo', nombre: 'Brillo' }];
+  let pfEstilo = 'degradado';
+  function hexRgb(h) { const m = String(h || '').replace('#', '').match(/^([0-9a-f]{6})$/i); const n = m ? parseInt(m[1], 16) : 0xf59e0b; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  function mezclar(h, otro, k) { const a = hexRgb(h), b = hexRgb(otro); return '#' + a.map((v, i) => Math.round(v * (1 - k) + b[i] * k).toString(16).padStart(2, '0')).join(''); }
+  function textoSobre(h) { const [r, g, b] = hexRgb(h); return (0.299 * r + 0.587 * g + 0.114 * b) > 165 ? '#0f172a' : '#ffffff'; }
   let sesion = null;
   let editandoPerfil = null;
   let pfColor = COLORES[0];
   let pfFoto = '';
   let pfTema = 'claro';
-  function aplicarTema(t) {
+  function aplicarTema(t, p) {
     const osc = t === 'oscuro';
-    document.documentElement.classList.toggle('oscuro', osc);
+    const raiz = document.documentElement;
+    raiz.classList.toggle('oscuro', osc);
+    const color = p && p.color ? p.color : null;
+    raiz.classList.toggle('personal', !!color);
+    ESTILOS.forEach((e) => raiz.classList.toggle('est-' + e.id, !!color && (p.estilo || 'degradado') === e.id));
+    let barra = osc ? '#05080c' : '#0f172a';
+    if (color) {
+      const fondoOsc = mezclar(color, '#05080c', osc ? 0.72 : 0.6);
+      raiz.style.setProperty('--acento', color);
+      raiz.style.setProperty('--acento-txt', textoSobre(color));
+      raiz.style.setProperty('--acento-osc', fondoOsc);
+      raiz.style.setProperty('--acento-suave', `rgba(${hexRgb(color).join(',')},${osc ? 0.22 : 0.14})`);
+      raiz.style.setProperty('--acento-claro', mezclar(color, '#ffffff', 0.25));
+      barra = fondoOsc;
+    } else ['--acento', '--acento-txt', '--acento-osc', '--acento-suave', '--acento-claro'].forEach((v) => raiz.style.removeProperty(v));
     const m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', osc ? '#05080c' : '#0f172a');
+    if (m) m.setAttribute('content', barra);
   }
   const DIAS_FOTOS = 15;
   const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -519,63 +622,159 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
 
   async function pintarEntrar(avisar) {
     const l = await perfilesGet();
-    $('lista-perfiles').innerHTML = l.length ? l.map((p) => `<button type="button" class="perfil-btn" data-entrar="${p.hid}" style="--c:${esc(p.color)}">${avatar(p, 'g')}<b>${esc(nombreCorto(p.nombre))}</b><small>${esc(p.id)}</small></button>`).join('') : '<div class="card vacio" style="grid-column:1/-1">Todavía no hay perfiles en este cel. Tocá <b>Crear mi perfil</b>.</div>';
+    $('lista-perfiles').innerHTML = l.length ? l.map((p) => `<button type="button" class="perfil-btn" data-entrar="${p.hid}" style="--c:${esc(p.color)};--c-suave:rgba(${hexRgb(p.color).join(',')},.18)">${avatar(p, 'g')}<b>${esc(nombreCorto(p.nombre))}</b><small>${esc(p.id)}</small></button>`).join('') : '<div class="card vacio" style="grid-column:1/-1">Todavía no hay perfiles en este cel. Tocá <b>Crear mi perfil</b>.</div>';
     if (actual && avisar) {
       const p = l.find((x) => x.hid === actual.oficialHid);
       toast(`Hay un recorrido en curso de ${p ? nombreCorto(p.nombre) : actual.oficial}. Que entre para terminarlo.`, 4500);
     }
   }
 
-  function pedirClave(p) {
-    if (!PERMITIDOS[p.hid]) { toast('Tu perfil está desactivado. Hablá con Ryan.', 4000); return; }
-    const reset = RESETS[p.hid] && Number(RESETS[p.hid]) > (p.claveTs || 0);
-    $('modal-caja').innerHTML = `<div style="display:flex;align-items:center;gap:12px">${avatar(p, 'm')}<div><h3>${esc(p.nombre)}</h3><div class="ayuda" style="margin:0">${esc(p.id)}</div></div></div>
+  async function nubeGet(ruta) {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 8000);
+    try {
+      const r = await fetch(`${DB_URL}/${ruta}.json`, { cache: 'no-store', signal: ctl.signal });
+      if (!r.ok) throw new Error('http ' + r.status);
+      return await r.json();
+    } finally { clearTimeout(t); }
+  }
+  async function nubeEscribir(ruta, datos, metodo) {
+    const r = await fetch(`${DB_URL}/${ruta}.json`, { method: metodo || 'PUT', body: JSON.stringify(datos) });
+    if (!r.ok) throw new Error('http ' + r.status);
+  }
+  async function llaveNube(hid, clave) { return (await hashClave(clave, 'lk-nube:' + hid)).slice(0, 40); }
+  async function ponerClaveNube(hid, clave) {
+    await nubeEscribir(`lockers/cuentas/${hid}`, { claveTs: { '.sv': 'timestamp' } }, 'PATCH');
+    await nubeEscribir(`lockers/claves/${await llaveNube(hid, clave)}`, { hid, ts: { '.sv': 'timestamp' } });
+    return (await nubeGet(`lockers/cuentas/${hid}/claveTs`)) || Date.now();
+  }
+  async function verificarNube(hid, clave, cuenta) {
+    const reg = await nubeGet(`lockers/claves/${await llaveNube(hid, clave)}`);
+    return !!(reg && reg.hid === hid && Number(reg.ts) >= Number(cuenta.claveTs || 0));
+  }
+  async function guardarLocal(datos, clave) {
+    const l = await perfilesGet();
+    let x = l.find((y) => y.hid === datos.hid);
+    if (!x) { x = { hid: datos.hid, creado: Date.now() }; l.push(x); }
+    Object.assign(x, datos);
+    if (clave) { x.sal = uid(); x.clave = await hashClave(clave, x.sal); }
+    x.intentos = 0; x.bloqueo = 0;
+    await perfilesSet(l);
+    return x;
+  }
+  const intentosNube = {};
+  function bloqueado(hid) { const b = intentosNube[hid]; return b && b.hasta && Date.now() < b.hasta ? Math.ceil((b.hasta - Date.now()) / 60000) : 0; }
+  function sumarIntento(hid) { const b = intentosNube[hid] || (intentosNube[hid] = { n: 0 }); b.n++; if (b.n >= 5) { b.n = 0; b.hasta = Date.now() + 5 * 60000; } }
+
+  function modalClave(cab, reset, alEnviar) {
+    $('modal-caja').innerHTML = `${cab}
       ${reset ? '<p style="color:#b45309;font-weight:700">Ryan restableció tu contraseña. Poné una nueva.</p><input id="m-clave" class="campo" type="password" placeholder="Nueva contraseña (mínimo 4)" autocomplete="new-password"><input id="m-clave2" class="campo" type="password" placeholder="Repetila" autocomplete="new-password">' : '<input id="m-clave" class="campo" type="password" placeholder="Tu contraseña" autocomplete="current-password">'}
       <div id="m-error" style="color:#dc2626;font-size:13px;min-height:16px"></div>
       <button type="button" class="boton" id="m-si">Entrar</button><button type="button" class="boton claro" id="m-no">Cancelar</button>`;
     $('modal').classList.remove('hidden');
-    setTimeout(() => $('m-clave').focus(), 50);
+    setTimeout(() => { const i = $('m-clave'); if (i) i.focus(); }, 50);
     $('m-no').onclick = () => $('modal').classList.add('hidden');
-    const intentar = async () => {
+    const enviar = async () => {
       const c = $('m-clave').value;
       if (reset) {
         if (c.length < 4) { $('m-error').textContent = 'Mínimo 4 caracteres'; return; }
         if (c !== $('m-clave2').value) { $('m-error').textContent = 'No coinciden'; return; }
-        const l = await perfilesGet();
-        const x = l.find((y) => y.hid === p.hid);
-        x.sal = uid();
-        x.clave = await hashClave(c, x.sal);
-        x.claveTs = Date.now();
-        x.intentos = 0;
-        await perfilesSet(l);
+      } else if (!c) { $('m-error').textContent = 'Escribí tu contraseña'; return; }
+      $('m-si').disabled = true; $('m-error').textContent = '';
+      try { await alEnviar(c); } finally { if ($('m-si')) $('m-si').disabled = false; }
+    };
+    $('m-si').onclick = enviar;
+    $('m-clave').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !reset) enviar(); });
+  }
+  function errorModal(t) { const e = $('m-error'); if (e) e.textContent = t; const i = $('m-clave'); if (i) i.value = ''; }
+
+  async function pedirClave(p) {
+    if (!PERMITIDOS[p.hid]) { toast('Tu perfil está desactivado. Hablá con Ryan.', 4000); return; }
+    let cuenta;
+    try { cuenta = await nubeGet(`lockers/cuentas/${p.hid}`); } catch (e) { cuenta = undefined; }
+    const tsNube = cuenta ? Number(cuenta.claveTs || 0) : 0;
+    const reset = !!(RESETS[p.hid] && Number(RESETS[p.hid]) > (cuenta ? tsNube : (p.claveTs || 0)));
+    const cab = `<div style="display:flex;align-items:center;gap:12px">${avatar(p, 'm')}<div><h3>${esc(p.nombre)}</h3><div class="ayuda" style="margin:0">${esc(p.id)}</div></div></div>`;
+    modalClave(cab, reset, async (c) => {
+      const min = bloqueado(p.hid);
+      if (min) { errorModal(`Demasiados intentos. Esperá ${min} min.`); return; }
+      if (reset) {
+        if (cuenta === undefined) { errorModal('Necesitás internet para poner la contraseña nueva'); return; }
+        try {
+          if (!cuenta) await nubeEscribir(`lockers/cuentas/${p.hid}`, { id: p.id, nombre: p.nombre, color: p.color, foto: p.foto || '', tema: p.tema || 'claro', creado: { '.sv': 'timestamp' } }, 'PATCH');
+          const ts = await ponerClaveNube(p.hid, c);
+          await guardarLocal({ hid: p.hid, claveTs: ts }, c);
+        } catch (e) { errorModal('No se pudo guardar. Revisá el internet.'); return; }
+      } else if (cuenta) {
+        let bien;
+        try { bien = await verificarNube(p.hid, c, cuenta); } catch (e) { bien = (await hashClave(c, p.sal)) === p.clave; }
+        if (!bien) { sumarIntento(p.hid); errorModal('Contraseña incorrecta'); return; }
+        await guardarLocal({ hid: p.hid, nombre: cuenta.nombre || p.nombre, color: cuenta.color || p.color, foto: cuenta.foto != null ? cuenta.foto : p.foto, tema: cuenta.tema || p.tema, estilo: cuenta.estilo || p.estilo, claveTs: tsNube }, c);
       } else {
-        const l = await perfilesGet();
-        const x = l.find((y) => y.hid === p.hid);
-        if (x.bloqueo && Date.now() < x.bloqueo) { $('m-error').textContent = `Demasiados intentos. Esperá ${Math.ceil((x.bloqueo - Date.now()) / 60000)} min.`; return; }
-        if ((await hashClave(c, x.sal)) !== x.clave) {
-          x.intentos = (x.intentos || 0) + 1;
-          if (x.intentos >= 5) { x.bloqueo = Date.now() + 5 * 60000; x.intentos = 0; }
-          await perfilesSet(l);
-          $('m-error').textContent = 'Contraseña incorrecta';
-          $('m-clave').value = '';
-          return;
+        if ((await hashClave(c, p.sal)) !== p.clave) { sumarIntento(p.hid); errorModal('Contraseña incorrecta'); return; }
+        if (cuenta === null) {
+          try {
+            await nubeEscribir(`lockers/cuentas/${p.hid}`, { id: p.id, nombre: p.nombre, color: p.color, foto: p.foto || '', tema: p.tema || 'claro', creado: { '.sv': 'timestamp' } }, 'PATCH');
+            const ts = await ponerClaveNube(p.hid, c);
+            await guardarLocal({ hid: p.hid, claveTs: ts });
+          } catch (e) {}
         }
-        x.intentos = 0; x.bloqueo = 0;
-        await perfilesSet(l);
       }
       $('modal').classList.add('hidden');
       await iniciarSesion(p.hid);
+    });
+  }
+
+  function entrarConId() {
+    $('modal-caja').innerHTML = `<h3>Entrar con mi ID</h3><p>Para cuando tu perfil no sale en este cel.</p>
+      <input id="m-id" class="campo" placeholder="K-000000" maxlength="10" autocomplete="off" style="text-transform:uppercase;font-weight:800;letter-spacing:1px">
+      <input id="m-clave" class="campo" type="password" placeholder="Tu contraseña" autocomplete="current-password">
+      <div id="m-error" style="color:#dc2626;font-size:13px;min-height:16px"></div>
+      <button type="button" class="boton" id="m-si">Entrar</button><button type="button" class="boton claro" id="m-no">Cancelar</button>`;
+    $('modal').classList.remove('hidden');
+    setTimeout(() => $('m-id').focus(), 50);
+    $('m-no').onclick = () => $('modal').classList.add('hidden');
+    const enviar = async () => {
+      const id = $('m-id').value.trim().toUpperCase().replace(/\s+/g, '').replace(/^K(\d)/, 'K-$1');
+      const c = $('m-clave').value;
+      if (!/^K-\d{4,8}$/.test(id)) { $('m-error').textContent = 'El ID va así: K-000000'; return; }
+      const hid = await hashId(id);
+      if (!PERMITIDOS[hid]) { $('m-error').textContent = 'Ese ID no está autorizado. Hablá con Ryan.'; return; }
+      const min = bloqueado(hid);
+      if (min) { $('m-error').textContent = `Demasiados intentos. Esperá ${min} min.`; return; }
+      $('m-si').disabled = true; $('m-error').textContent = 'Revisando...';
+      let cuenta;
+      try { cuenta = await nubeGet(`lockers/cuentas/${hid}`); } catch (e) { $('m-error').textContent = 'Necesitás internet para entrar con tu ID'; $('m-si').disabled = false; return; }
+      if (!cuenta) { $('m-error').textContent = 'Ese ID todavía no tiene cuenta. Tocá "Crear mi perfil".'; $('m-si').disabled = false; return; }
+      const datos = { id, hid, nombre: cuenta.nombre || id, color: cuenta.color || COLORES[0], foto: cuenta.foto || '', tema: cuenta.tema || 'claro', estilo: cuenta.estilo || 'degradado' };
+      if (RESETS[hid] && Number(RESETS[hid]) > Number(cuenta.claveTs || 0)) {
+        const cab = `<div style="display:flex;align-items:center;gap:12px">${avatar(datos, 'm')}<div><h3>${esc(datos.nombre)}</h3><div class="ayuda" style="margin:0">${esc(id)}</div></div></div>`;
+        modalClave(cab, true, async (nueva) => {
+          try { const ts = await ponerClaveNube(hid, nueva); await guardarLocal({ ...datos, claveTs: ts }, nueva); }
+          catch (e) { errorModal('No se pudo guardar. Revisá el internet.'); return; }
+          $('modal').classList.add('hidden');
+          await iniciarSesion(hid);
+        });
+        return;
+      }
+      let bien = false;
+      try { bien = c ? await verificarNube(hid, c, cuenta) : false; } catch (e) { $('m-error').textContent = 'Necesitás internet para entrar con tu ID'; $('m-si').disabled = false; return; }
+      if (!bien) { sumarIntento(hid); $('m-error').textContent = 'ID o contraseña incorrectos'; $('m-clave').value = ''; $('m-si').disabled = false; return; }
+      await guardarLocal({ ...datos, claveTs: Number(cuenta.claveTs || 0) }, c);
+      $('modal').classList.add('hidden');
+      await iniciarSesion(hid);
     };
-    $('m-si').onclick = intentar;
-    $('m-clave').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !reset) intentar(); });
+    $('m-si').onclick = enviar;
+    $('m-clave').addEventListener('keydown', (e) => { if (e.key === 'Enter') enviar(); });
   }
 
   async function iniciarSesion(hid) {
     sesion = { hid, ts: Date.now() };
     await kvSet('sesion', sesion);
+    reportarAparato();
     const p = await perfilActual();
     if (p) subirPerfil(p);
-    aplicarTema(p && p.tema);
+    aplicarTema(p && p.tema, p);
     toast(`Hola, ${nombreCorto(p ? p.nombre : '')} 👋`);
     irRecorrido();
   }
@@ -592,6 +791,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     try {
       const datos = soloVisto ? { visto: { '.sv': 'timestamp' } } : { id: p.id, nombre: p.nombre, color: p.color, foto: p.foto || '', actualizado: { '.sv': 'timestamp' }, visto: { '.sv': 'timestamp' } };
       await fetch(`${DB_URL}/lockers/perfiles/${p.hid}.json`, { method: 'PATCH', body: JSON.stringify(datos) });
+      if (!soloVisto) await fetch(`${DB_URL}/lockers/cuentas/${p.hid}.json`, { method: 'PATCH', body: JSON.stringify({ id: p.id, nombre: p.nombre, color: p.color, foto: p.foto || '', tema: p.tema || 'claro', estilo: p.estilo || 'degradado' }) });
     } catch (e) {}
   }
 
@@ -600,6 +800,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     pfColor = p ? p.color : COLORES[Math.floor(Math.random() * COLORES.length)];
     pfFoto = p ? (p.foto || '') : '';
     pfTema = p && p.tema === 'oscuro' ? 'oscuro' : 'claro';
+    pfEstilo = p && p.estilo ? p.estilo : 'degradado';
     $('pf-id').value = p ? p.id : '';
     $('pf-id').disabled = !!p;
     $('pf-nombre').value = p ? p.nombre : '';
@@ -621,7 +822,13 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     box.innerHTML = pfFoto ? `<img src="${esc(pfFoto)}" alt="">` : `<span>${esc(iniciales(nombre))}</span>`;
     $('pf-foto-quitar').classList.toggle('hidden', !pfFoto);
     document.querySelectorAll('#pf-tema [data-tema]').forEach((b) => b.classList.toggle('on', b.dataset.tema === pfTema));
-    $('pf-paleta').innerHTML = COLORES.map((c) => `<button type="button" data-color="${c}" class="${c === pfColor ? 'on' : ''}" style="--c:${c}" aria-label="Color ${c}"></button>`).join('');
+    const propio = !COLORES.includes(pfColor);
+    $('pf-paleta').innerHTML = COLORES.map((c) => `<button type="button" data-color="${c}" class="${c === pfColor ? 'on' : ''}" style="--c:${c}" aria-label="Color ${c}"></button>`).join('')
+      + `<button type="button" class="mas-color ${propio ? 'on' : ''}" style="--c:${propio ? pfColor : '#888'}" aria-label="Elegir otro color"><input type="color" id="pf-color-libre" value="${esc(pfColor)}"></button>`;
+    const os = mezclar(pfColor, '#05080c', 0.6);
+    const fondos = { degradado: `linear-gradient(135deg,${os} 0%,#0b1220 75%)`, liso: os, brillo: `radial-gradient(circle at 85% -20%,${mezclar(pfColor, '#ffffff', 0.25)} 0%,${pfColor} 22%,${os} 60%,#05080c 100%)` };
+    $('pf-estilos').innerHTML = ESTILOS.map((e) => `<button type="button" data-estilo="${e.id}" class="${e.id === pfEstilo ? 'on' : ''}" style="background:${fondos[e.id]}"><span>${e.nombre}</span></button>`).join('');
+    aplicarTema(pfTema, { color: pfColor, estilo: pfEstilo });
   }
 
   async function fotoPerfilDe(file) {
@@ -647,10 +854,15 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
       const c = $('pf-clave').value;
       if (c.length < 4) { toast('La contraseña lleva mínimo 4 caracteres'); return; }
       if (c !== $('pf-clave2').value) { toast('Las contraseñas no coinciden'); return; }
-      const sal = uid();
-      const p = { id, hid, nombre, color: pfColor, foto: pfFoto, tema: pfTema, sal, clave: await hashClave(c, sal), claveTs: Date.now(), creado: Date.now() };
-      l.push(p);
-      await perfilesSet(l);
+      $('pf-guardar').disabled = true;
+      let ts;
+      try {
+        if (await nubeGet(`lockers/cuentas/${hid}`)) { toast('Ese ID ya tiene cuenta. Usá "Entrar con mi ID".', 4500); $('pf-guardar').disabled = false; return; }
+        await nubeEscribir(`lockers/cuentas/${hid}`, { id, nombre, color: pfColor, foto: pfFoto || '', tema: pfTema, creado: { '.sv': 'timestamp' } }, 'PATCH');
+        ts = await ponerClaveNube(hid, c);
+      } catch (e) { toast('Necesitás internet para crear tu perfil', 4000); $('pf-guardar').disabled = false; return; }
+      $('pf-guardar').disabled = false;
+      const p = await guardarLocal({ id, hid, nombre, color: pfColor, foto: pfFoto, tema: pfTema, estilo: pfEstilo, claveTs: ts, creado: Date.now() }, c);
       subirPerfil(p);
       toast('Perfil creado ✔');
       await iniciarSesion(hid);
@@ -662,12 +874,12 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
       if ((await hashClave($('pf-clave-actual').value, x.sal)) !== x.clave) { toast('La contraseña actual no es correcta'); return; }
       if (nueva.length < 4) { toast('La nueva lleva mínimo 4 caracteres'); return; }
       if (nueva !== $('pf-clave2').value) { toast('Las contraseñas nuevas no coinciden'); return; }
+      try { x.claveTs = await ponerClaveNube(x.hid, nueva); } catch (e) { toast('Necesitás internet para cambiar la contraseña', 4000); return; }
       x.sal = uid();
       x.clave = await hashClave(nueva, x.sal);
-      x.claveTs = Date.now();
     }
-    Object.assign(x, { nombre, color: pfColor, foto: pfFoto, tema: pfTema });
-    aplicarTema(pfTema);
+    Object.assign(x, { nombre, color: pfColor, foto: pfFoto, tema: pfTema, estilo: pfEstilo });
+    aplicarTema(pfTema, x);
     await perfilesSet(l);
     subirPerfil(x);
     toast('Perfil guardado ✔');
@@ -714,10 +926,14 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
       aplicarTema('claro');
       await pintarEntrar(true);
       mostrar('entrar');
+      reportarAparato();
+      if (versionRemota && Number(versionRemota.v) > LK_VERSION) setTimeout(revisarVersion, 1500);
       $('cab-tit').textContent = 'Recorrido de Lockers';
       $('cab-sub').textContent = 'Entrá con tu perfil';
       return;
     }
+    const yoTema = await perfilActual();
+    aplicarTema(yoTema && yoTema.tema, yoTema);
     if (actual && actual.oficialHid && actual.oficialHid !== sesion.hid) {
       const l = await perfilesGet();
       const due = l.find((x) => x.hid === actual.oficialHid);
@@ -744,7 +960,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
         const x = l.find((q) => q.hid === yo.hid);
         x.tema = x.tema === 'oscuro' ? 'claro' : 'oscuro';
         await perfilesSet(l);
-        aplicarTema(x.tema);
+        aplicarTema(x.tema, x);
         pintarInicio();
       };
       $('btn-mi-perfil').onclick = async () => abrirEditorPerfil(await perfilActual());
@@ -820,11 +1036,49 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     pintarBotonOD();
     const e = lista(c.estados).filter((x) => x.n).map((x) => ({ c: String(x.c || ''), n: String(x.n) }));
     if (e.length && nuevo) ESTADOS = e;
+    const ar = lista(c.areas).filter((x) => x && x.id && x.nombre).map((x) => ({ id: String(x.id), nombre: String(x.nombre), tipo: x.tipo === 'cuadros' ? 'cuadros' : 'libre', desde: Number(x.desde) || 1, hasta: Number(x.hasta) || 0, quitar: lista(x.quitar).map(String), agregar: lista(x.agregar).map(String) }));
+    if (ar.length) AREAS = ar;
+    if (!areaPorId(areaActual)) areaActual = areaPrincipalId();
     const box = $('anuncio');
     if (ANUNCIO) { box.innerHTML = `<b>📢 Aviso:</b> ${esc(ANUNCIO)}`; box.classList.remove('hidden'); } else box.classList.add('hidden');
   }
 
   let versionRemota = null;
+  function idAparato() {
+    let id = null;
+    try { id = localStorage.getItem('lk_aparato'); } catch (e) {}
+    if (!id || !/^[a-z0-9]{8,30}$/.test(id)) {
+      id = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      try { localStorage.setItem('lk_aparato', id); } catch (e) {}
+    }
+    return id;
+  }
+  function nombreAparato() {
+    const u = navigator.userAgent || '';
+    const so = /Android/i.test(u) ? 'Android' : /iPhone|iPad/i.test(u) ? 'iPhone' : /Windows/i.test(u) ? 'Windows' : /Mac OS/i.test(u) ? 'Mac' : /Linux/i.test(u) ? 'Linux' : 'Otro';
+    const nav = /Edg\//.test(u) ? 'Edge' : /SamsungBrowser/.test(u) ? 'Samsung' : /Firefox/.test(u) ? 'Firefox' : /Chrome/.test(u) ? 'Chrome' : /Safari/.test(u) ? 'Safari' : 'Navegador';
+    let inst = false;
+    try { inst = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) {}
+    return `${so} · ${nav}${inst ? ' · app instalada' : ''}`;
+  }
+  async function reportarAparato() {
+    try {
+      const p = sesion ? await perfilActual() : null;
+      fetch(`${DB_URL}/lockers/aparatos/${idAparato()}.json`, { method: 'PUT', body: JSON.stringify({ v: LK_VERSION, visto: { '.sv': 'timestamp' }, nombre: nombreAparato(), oficial: p ? p.nombre.slice(0, 60) : '', oficialId: p ? p.id : '' }) });
+      fetch(`${DB_URL}/lockers/app.json`, { method: 'PUT', body: JSON.stringify({ v: LK_VERSION, visto: { '.sv': 'timestamp' } }) });
+    } catch (e) {}
+  }
+  function puedeAutoActualizar(v) {
+    if (actual && actual.items && actual.items.length) return false;
+    if (vista === 'perfil' || vista === 'terminar') return false;
+    if (!$('modal').classList.contains('hidden')) return false;
+    try {
+      if (localStorage.getItem('lk_fallo_v') === String(v)) return false;
+      const prev = JSON.parse(localStorage.getItem('lk_auto') || 'null');
+      if (prev && prev.v === v && Date.now() - prev.t < 10 * 60000) return false;
+    } catch (e) {}
+    return true;
+  }
   async function revisarVersion() {
     try {
       const r = await fetch(`${DB_URL}/lockers/version.json`, { cache: 'no-store' });
@@ -833,12 +1087,16 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
         versionRemota = v;
         $('version-nota').textContent = v.nota ? ' ' + v.nota : '';
         $('version-banner').classList.remove('hidden');
+        if (puedeAutoActualizar(Number(v.v))) {
+          try { localStorage.setItem('lk_auto', JSON.stringify({ v: Number(v.v), t: Date.now() })); } catch (e) {}
+          actualizarApp(true);
+        }
       } else $('version-banner').classList.add('hidden');
     } catch (e) {}
-    try { fetch(`${DB_URL}/lockers/app.json`, { method: 'PUT', body: JSON.stringify({ v: LK_VERSION, visto: { '.sv': 'timestamp' } }) }); } catch (e) {}
+    reportarAparato();
   }
-  async function actualizarApp() {
-    if (actual && actual.items.length) { toast('Terminá el recorrido primero y después actualizá.', 3500); return; }
+  async function actualizarApp(auto) {
+    if (actual && actual.items.length) { if (!auto) toast('Terminá el recorrido primero y después actualizá.', 3500); return; }
     $('btn-actualizar').disabled = true;
     try {
       const r = await fetch(`${DB_URL}/lockers/codigo/actual.json`, { cache: 'no-store' });
@@ -846,7 +1104,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
       if (!c || !c.codigo || !c.v) throw new Error('vacio');
       localStorage.setItem('lk_app_cache', JSON.stringify({ v: c.v, codigo: c.codigo, nota: c.nota || '' }));
       localStorage.removeItem('lk_fallo_v');
-      toast('Actualizando...');
+      toast(auto ? 'Hay versión nueva: actualizando sola...' : 'Actualizando...');
       setTimeout(() => location.reload(), 400);
     } catch (e) { toast('No se pudo bajar la versión nueva. Revisá el internet.', 3500); $('btn-actualizar').disabled = false; }
   }
@@ -905,11 +1163,70 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     return (estados || []).map((e) => `<span class="est e${colorEstado(e)}">${esc(etiquetaEstado(e))}</span>`).join('');
   }
 
+  function areaEt(it) { return esPrincipal(it) && AREAS.length <= 1 ? '' : `<span class="area-et">${esc(nombreArea(it))}</span>`; }
+
+  function pintarAreas() {
+    const items = actual ? actual.items : [];
+    if (AREAS.length <= 1) { $('areas-tabs').innerHTML = ''; }
+    else $('areas-tabs').innerHTML = AREAS.map((a) => {
+      const n = items.filter((it) => itemArea(it) === a.id).length;
+      const sub = a.tipo === 'cuadros' ? `${n} de ${numerosArea(a).length}` : `${n} anotado${n === 1 ? '' : 's'}`;
+      return `<button type="button" data-area="${esc(a.id)}" class="${a.id === areaActual ? 'on' : ''}">${esc(a.nombre)}<small>${sub}</small></button>`;
+    }).join('');
+    const a = areaPorId(areaActual) || AREAS[0];
+    const cuadros = a && a.tipo === 'cuadros';
+    $('card-cuadros').classList.toggle('hidden', !cuadros);
+    $('card-numero').classList.toggle('hidden', cuadros);
+    if (!cuadros) { cerrarHoja(true); return; }
+    const anot = {};
+    items.filter((it) => itemArea(it) === a.id).forEach((it) => { anot[it.n] = it; });
+    const nums = numerosArea(a);
+    $('cuadros-tit').textContent = `Lockers ${a.nombre}`;
+    $('cuadros-cant').textContent = nums.length;
+    $('grid-lk').innerHTML = nums.map((n) => {
+      const it = anot[n];
+      if (!it) return `<button type="button" class="cuadro" data-cuadro="${esc(n)}">${esc(n)}</button>`;
+      const e0 = it.estados[0];
+      const cods = it.estados.map((e) => codigoDe(e)).filter(Boolean).join(' ');
+      return `<button type="button" class="cuadro anot est e${colorEstado(e0)}" data-cuadro="${esc(n)}">${esc(n)}<small>${esc(cods || '✓')}</small></button>`;
+    }).join('') || '<div class="vacio" style="grid-column:1/-1">Esta área no tiene lockers. Ryan los agrega desde el admin.</div>';
+    if (!$('form-locker').classList.contains('hoja')) $('form-locker').classList.add('oculto');
+  }
+
+  function abrirHoja(n) {
+    const a = areaPorId(areaActual);
+    const ya = actual.items.find((it) => itemArea(it) === areaActual && it.n === n);
+    if (ya) { editarLocker(ya.id); return; }
+    limpiarFormulario();
+    $('in-locker').value = n;
+    mostrarHoja(`${a ? a.nombre : ''} · Locker ${n}`);
+    pintarFotosTemp();
+  }
+  function mostrarHoja(titulo) {
+    $('hoja-tit').textContent = titulo;
+    $('hoja-cab').classList.remove('hidden');
+    $('form-locker').classList.remove('oculto');
+    $('form-locker').classList.add('hoja');
+    $('hoja-fondo').classList.remove('hidden');
+    $('form-locker').scrollTop = 0;
+  }
+  function cerrarHoja(sinLimpiar) {
+    const f = $('form-locker');
+    const estaba = f.classList.contains('hoja');
+    f.classList.remove('hoja');
+    $('hoja-cab').classList.add('hidden');
+    $('hoja-fondo').classList.add('hidden');
+    const a = areaPorId(areaActual);
+    f.classList.toggle('oculto', !!(a && a.tipo === 'cuadros'));
+    if (estaba && !sinLimpiar) limpiarFormulario();
+  }
+
   function pintarRecorrido() {
     const items = actual ? actual.items : [];
+    pintarAreas();
     $('tit-anotados').textContent = `Anotados en este recorrido (${items.length})`;
     $('lista-anotados').innerHTML = items.length
-      ? items.slice().reverse().map((it) => `<div class="fila"><span class="num">${esc(it.n)}</span><div class="ests">${estHTML(it.estados)}</div><span class="ft">📷 ${it.fotos.length}</span><div class="acc"><button type="button" data-editar="${it.id}" aria-label="Editar">✏️</button><button type="button" data-borrar="${it.id}" aria-label="Borrar">🗑️</button></div></div>`).join('')
+      ? items.slice().reverse().map((it) => `<div class="fila"><span class="num">${areaEt(it)}${esc(it.n)}</span><div class="ests">${estHTML(it.estados)}</div><span class="ft">📷 ${it.fotos.length}</span><div class="acc"><button type="button" data-editar="${it.id}" aria-label="Editar">✏️</button><button type="button" data-borrar="${it.id}" aria-label="Borrar">🗑️</button></div></div>`).join('')
       : '<div class="vacio">Todavía no hay lockers anotados.</div>';
     pintarCabecera();
   }
@@ -988,7 +1305,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
           c.width = f.lienzo.width; c.height = f.lienzo.height;
           c.getContext('2d').drawImage(f.lienzo, 0, 0);
           const d = new Date(f.ts);
-          sellar(c, `Locker ${n} · ${dos(d.getDate())}/${dos(d.getMonth() + 1)}/${d.getFullYear()} ${dos(d.getHours())}:${dos(d.getMinutes())} · Turno ${t.corto}`);
+          sellar(c, `${areaActual !== 'principal' ? (areaPorId(areaActual) || {}).nombre + ' · ' : ''}Locker ${n} · ${dos(d.getDate())}/${dos(d.getMonth() + 1)}/${d.getFullYear()} ${dos(d.getHours())}:${dos(d.getMinutes())} · Turno ${t.corto}`);
           blob = await canvasABlob(c, 0.85);
           await fotoPut({ id: f.id, recId: actual.id, ts: f.ts, blob, thumb: f.thumb });
         }
@@ -1001,14 +1318,17 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
         for (const id of quitadas) await fotoDel(id);
         Object.assign(it, { n, estados: estadosSel.slice(), nota, fotos: ids, extra });
       } else {
-        actual.items.push({ id: uid(), n, estados: estadosSel.slice(), nota, fotos: ids, extra, ts: Date.now() });
+        const ar = areaPorId(areaActual);
+        actual.items.push({ id: uid(), n, estados: estadosSel.slice(), nota, fotos: ids, extra, ts: Date.now(), area: areaActual, areaNombre: ar ? ar.nombre : '' });
       }
       await guardarActual();
       toast(editando ? `Locker ${n} actualizado` : `Locker ${n} guardado`);
       urls.forEach((u, id) => { if (fotosTemp.some((f) => f.id === id && f.lienzo)) { URL.revokeObjectURL(u); urls.delete(id); } });
+      const eraHoja = $('form-locker').classList.contains('hoja');
       limpiarFormulario();
+      if (eraHoja) cerrarHoja(true);
       pintarRecorrido();
-      $('in-locker').focus();
+      if (!eraHoja) $('in-locker').focus();
     } catch (e) {
       toast('No se pudo guardar. Puede que el cel esté sin espacio.', 4000);
     } finally { btn.disabled = false; }
@@ -1017,6 +1337,8 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
   async function editarLocker(id) {
     const it = actual.items.find((i) => i.id === id);
     if (!it) return;
+    areaActual = areaPorId(itemArea(it)) ? itemArea(it) : areaActual;
+    pintarAreas();
     editando = id;
     $('in-locker').value = it.n;
     $('in-nota').value = it.nota || '';
@@ -1031,7 +1353,9 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     $('btn-guardar-locker').textContent = 'Guardar cambios';
     $('btn-cancelar-edicion').classList.remove('hidden');
     revisarRepetido();
-    window.scrollTo(0, 0);
+    const ar = areaPorId(itemArea(it));
+    if (ar && ar.tipo === 'cuadros') { mostrarHoja(`${ar.nombre} · Locker ${it.n}`); $('btn-cancelar-edicion').classList.add('hidden'); }
+    else window.scrollTo(0, 0);
   }
 
   function confirmar(titulo, texto, si, accion, peligro) {
@@ -1056,7 +1380,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
   function revisarRepetido() {
     const n = numeroLimpio();
     const av = $('aviso-repetido');
-    const ya = actual && n && actual.items.find((i) => i.n === n && i.id !== editando);
+    const ya = actual && n && actual.items.find((i) => i.n === n && itemArea(i) === areaActual && i.id !== editando);
     if (ya) { av.textContent = `Ojo: el locker ${n} ya está anotado en este recorrido. Podés editarlo con ✏️ en la lista.`; av.classList.remove('hidden'); }
     else av.classList.add('hidden');
     if (fotosTemp.length) pintarFotosTemp();
@@ -1068,7 +1392,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     $('r-fotos').textContent = items.reduce((a, i) => a + i.fotos.length, 0);
     $('r-pert').textContent = items.filter((i) => i.estados.includes('Abierto con pertenencias')).length;
     $('lista-resumen').innerHTML = items.length
-      ? items.slice().sort((a, b) => Number(a.n) - Number(b.n)).map((it) => `<div class="fila"><span class="num">${esc(it.n)}</span><div class="ests">${estHTML(it.estados)}</div><span class="ft">📷 ${it.fotos.length}</span></div>`).join('')
+      ? items.slice().sort((a, b) => nombreArea(a).localeCompare(nombreArea(b)) || Number(a.n) - Number(b.n)).map((it) => `<div class="fila"><span class="num">${areaEt(it)}${esc(it.n)}</span><div class="ests">${estHTML(it.estados)}</div><span class="ft">📷 ${it.fotos.length}</span></div>`).join('')
       : '<div class="vacio">No se anotó ningún locker. Si todo estaba bien, igual podés terminar y queda el reporte.</div>';
     $('in-obs').value = actual.obs || '';
   }
@@ -1079,12 +1403,12 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     const files = [];
     const pdf = await crearPDF(r);
     files.push(new File([pdf], `Reporte ${nombreCarpeta(r)}.pdf`, { type: 'application/pdf' }));
-    files.push(await crearExcelDia(r.fecha));
+    for (const x of await excelesDia(r.fecha)) files.push(x);
     let faltan = 0;
     for (const it of r.items) {
       for (let i = 0; i < it.fotos.length; i++) {
         const f = await fotoGet(it.fotos[i]);
-        if (f && f.blob) files.push(new File([f.blob], `Locker ${it.n} - ${i + 1}.jpg`, { type: 'image/jpeg' }));
+        if (f && f.blob) files.push(new File([f.blob], `${esPrincipal(it) ? '' : limpiarNombre(nombreArea(it)) + ' '}Locker ${it.n} - ${i + 1}.jpg`, { type: 'image/jpeg' }));
         else faltan++;
       }
     }
@@ -1177,10 +1501,10 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     detalleId = id;
     $('det-cab').innerHTML = `<div class="tit">${esc(fechaBonita(r.fecha))}</div><div style="font-weight:800;font-size:16px">Turno ${esc(infoTurno(r).nombre)}</div><div class="ayuda">${esc(r.oficial)} · de ${horaDe(r.inicio)} a ${horaDe(r.fin)} · ${r.compartido ? 'subido ' + horaDe(r.compartido) : 'sin subir'}</div>`;
     const filas = [];
-    for (const it of r.items.slice().sort((a, b) => Number(a.n) - Number(b.n))) {
+    for (const it of r.items.slice().sort((a, b) => nombreArea(a).localeCompare(nombreArea(b)) || Number(a.n) - Number(b.n))) {
       const thumbs = [];
       for (const fid of it.fotos) { const f = await fotoGet(fid); if (f) thumbs.push(`<img src="${f.blob ? urlDe(f.id, f.blob) : f.thumb}" data-ver="${f.id}" alt="">`); }
-      filas.push(`<div class="hist-item"><div style="display:flex;gap:10px;align-items:center"><span class="num">${esc(it.n)}</span><div class="ests">${estHTML(it.estados)}</div></div>${extraTexto(it) ? `<div class="extra">${esc(extraTexto(it))}</div>` : ''}${it.nota ? `<div class="nt">${esc(it.nota)}</div>` : ''}${thumbs.length ? `<div class="mini">${thumbs.join('')}</div>` : ''}</div>`);
+      filas.push(`<div class="hist-item"><div style="display:flex;gap:10px;align-items:center"><span class="num">${areaEt(it)}${esc(it.n)}</span><div class="ests">${estHTML(it.estados)}</div></div>${extraTexto(it) ? `<div class="extra">${esc(extraTexto(it))}</div>` : ''}${it.nota ? `<div class="nt">${esc(it.nota)}</div>` : ''}${thumbs.length ? `<div class="mini">${thumbs.join('')}</div>` : ''}</div>`);
     }
     $('det-lista').innerHTML = filas.join('') || '<div class="vacio">Sin lockers anotados en este recorrido.</div>';
     $('det-obs').textContent = r.obs || 'Sin observaciones.';
@@ -1205,7 +1529,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     for (const h of hallados) {
       const thumbs = [];
       for (const fid of h.it.fotos) { const f = await fotoGet(fid); if (f) thumbs.push(`<img src="${f.blob ? urlDe(f.id, f.blob) : f.thumb}" data-ver="${f.id}" alt="">`); }
-      partes.push(`<div class="hist-item"><div class="f" style="font-weight:800">${esc(fechaBonita(h.r.fecha))}${h.enCurso ? ' · <span class="etq pend">en curso</span>' : ''}</div><div class="d">Turno ${esc(infoTurno(h.r).nombre)} · ${esc(h.r.oficial)} · ${horaDe(h.it.ts)}</div><div class="ests">${estHTML(h.it.estados)}</div>${extraTexto(h.it) ? `<div class="extra">${esc(extraTexto(h.it))}</div>` : ''}${h.it.nota ? `<div class="nt">${esc(h.it.nota)}</div>` : ''}${thumbs.length ? `<div class="mini">${thumbs.join('')}</div>` : ''}</div>`);
+      partes.push(`<div class="hist-item"><div class="f" style="font-weight:800">${esc(fechaBonita(h.r.fecha))}${h.enCurso ? ' · <span class="etq pend">en curso</span>' : ''}</div><div class="d">${AREAS.length > 1 || !esPrincipal(h.it) ? `<span class="area-et">${esc(nombreArea(h.it))}</span>` : ''}Turno ${esc(infoTurno(h.r).nombre)} · ${esc(h.r.oficial)} · ${horaDe(h.it.ts)}</div><div class="ests">${estHTML(h.it.estados)}</div>${extraTexto(h.it) ? `<div class="extra">${esc(extraTexto(h.it))}</div>` : ''}${h.it.nota ? `<div class="nt">${esc(h.it.nota)}</div>` : ''}${thumbs.length ? `<div class="mini">${thumbs.join('')}</div>` : ''}</div>`);
     }
     box.innerHTML = `<div class="tit">Locker ${esc(n)} · ${hallados.length} vez${hallados.length === 1 ? '' : 'es'}</div>` + partes.join('');
   }
@@ -1309,9 +1633,18 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
       y -= 24;
     };
     encabezado();
-    const items = r.items.slice().sort((a, b) => Number(a.n) - Number(b.n));
+    const ordenA = (it) => { const i = AREAS.findIndex((a) => a.id === itemArea(it)); return i < 0 ? 99 : i; };
+    const items = r.items.slice().sort((a, b) => ordenA(a) - ordenA(b) || Number(a.n) - Number(b.n));
     if (!items.length) { texto('No se anotaron lockers con novedad en este recorrido.', M + 6, y, 11, false, '0.3 0.35 0.42'); y -= 20; }
+    const variasAreas = new Set(items.map(itemArea)).size > 1 || items.some((it) => !esPrincipal(it));
+    let areaPrev = null;
     for (const it of items) {
+      if (variasAreas && itemArea(it) !== areaPrev) {
+        areaPrev = itemArea(it);
+        if (y - 40 < M) { nuevaPagina(); encabezado(); }
+        texto(`Área: ${nombreArea(it)}`, M + 6, y, 11, true, '0.85 0.47 0.04');
+        y -= 18;
+      }
       const lE = partirLineas(it.estados.map(etiquetaEstado).join(', '), 10, cols[2] - cols[1] - 10);
       const lN = partirLineas([extraTexto(it), it.nota].filter(Boolean).join(' · ') || '-', 10, W - M - cols[3]);
       const alto = Math.max(lE.length, lN.length) * 13 + 8;
@@ -1440,8 +1773,23 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     return null;
   }
 
-  async function crearExcelDia(fecha) {
+  function areasDelDia(recs) {
+    const ids = AREAS.map((a) => a.id);
+    recs.forEach((r) => r.items.forEach((it) => { if (!ids.includes(itemArea(it))) ids.push(itemArea(it)); }));
+    return ids;
+  }
+  async function excelesDia(fecha) {
     const recs = await recorridosDelDia(fecha);
+    const out = [];
+    for (const id of areasDelDia(recs)) out.push(await crearExcelDia(fecha, id));
+    return out;
+  }
+
+  async function crearExcelDia(fecha, areaId) {
+    areaId = areaId || areaPrincipalId();
+    const arObj = areaPorId(areaId);
+    const areaNom = arObj ? arObj.nombre : areaId;
+    const recs = (await recorridosDelDia(fecha)).map((r) => ({ ...r, items: r.items.filter((it) => itemArea(it) === areaId) }));
     const camposNombres = [];
     recs.forEach((r) => r.items.forEach((it) => (it.extra || []).forEach((x) => { if (!camposNombres.includes(x.n)) camposNombres.push(x.n); })));
     let maxFotos = 1;
@@ -1457,7 +1805,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     let filasXml = '';
     let r = 1;
     let totalLockers = 0;
-    filasXml += `<row r="${r}" ht="24" customHeight="1">${celda(`Reporte de lockers · ${fechaBonita(fecha)}`, 'A' + r, 3)}</row>`; r++;
+    filasXml += `<row r="${r}" ht="24" customHeight="1">${celda(`Reporte de lockers ${areaNom} · ${fechaBonita(fecha)}`, 'A' + r, 3)}</row>`; r++;
     const grupos = TURNOS.map((t) => ({ t, recs: recs.filter((x) => infoTurno(x).nombre === t.nombre) }));
     recs.filter((x) => !TURNOS.some((t) => t.nombre === infoTurno(x).nombre)).forEach((x) => grupos.push({ t: infoTurno(x), recs: [x] }));
     for (const g of grupos) {
@@ -1466,16 +1814,9 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
       g.recs.forEach((rec) => rec.items.forEach((it) => items.push({ rec, it })));
       items.sort((a, b) => Number(a.it.n) - Number(b.it.n));
       const ofi = g.recs.map((x) => `${x.oficial}${x.oficialId ? ' (' + x.oficialId + ')' : ''}, ${horaDe(x.inicio)} a ${horaDe(x.fin)}`).join(' / ');
-      const conFoto = g.recs.find((x) => x.oficialFoto);
+
       const titulo = `TURNO ${g.t.nombre}${g.t.parte ? ' · ' + g.t.parte : ''}${g.t.horas ? ' · ' + g.t.horas : ''}${ofi ? ' · Oficial: ' + ofi : ''}`;
-      if (conFoto) {
-        try {
-          const fb = await (await fetch(conFoto.oficialFoto)).blob();
-          const im = await jpegParaPDF(fb, 120);
-          imgs.push({ fila: r - 1, col: cab.length - 1, maxW: 40, maxH: 40, ...im });
-        } catch (e) {}
-      }
-      filasXml += `<row r="${r}" ht="${conFoto ? 34 : 22}" customHeight="1">${celda(titulo, 'A' + r, 6)}${cab.slice(1).map((_, i) => vacia(letraCol(i + 1) + r, 6)).join('')}</row>`;
+      filasXml += `<row r="${r}" ht="22" customHeight="1">${celda(titulo, 'A' + r, 6)}${cab.slice(1).map((_, i) => vacia(letraCol(i + 1) + r, 6)).join('')}</row>`;
       merges.push(`A${r}:${ultCol}${r}`); r++;
       if (!g.recs.length) { filasXml += `<row r="${r}">${celda('Todavía no se ha hecho el recorrido de este turno.', 'A' + r, 4)}</row>`; r++; continue; }
       if (!items.length) { filasXml += `<row r="${r}">${celda('Sin novedades: no se anotó ningún locker.', 'A' + r, 4)}</row>`; r++; continue; }
@@ -1542,7 +1883,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
       imgs.forEach((im, i) => archivos.push({ nombre: `xl/media/foto${i + 1}.jpeg`, datos: im.datos }));
     }
     const z = crearZip(archivos);
-    return new File([z], `Lockers ${fechaArchivo(fecha)}.xlsx`, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    return new File([z], `Lockers ${limpiarNombre(areaNom)} ${fechaArchivo(fecha)}.xlsx`, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
   }
 
   function carpetaEstado(e) { return (codigoDe(e) || e).replace(/[\\/:*?"<>|]/g, '').trim() || 'Otros'; }
@@ -1551,8 +1892,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     const recs = await recorridosDelDia(fecha);
     const raiz = fechaArchivo(fecha);
     const archivos = [];
-    const excel = await crearExcelDia(fecha);
-    archivos.push({ nombre: `${raiz}/${excel.name}`, datos: new Uint8Array(await excel.arrayBuffer()) });
+    for (const excel of await excelesDia(fecha)) archivos.push({ nombre: `${raiz}/${excel.name}`, datos: new Uint8Array(await excel.arrayBuffer()) });
     let faltan = 0;
     for (const r of recs) {
       const carpetaTurno = `${raiz}/Turno ${infoTurno(r).nombre}`;
@@ -1564,7 +1904,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
           if (!f || !f.blob) { faltan++; continue; }
           const datos = new Uint8Array(await f.blob.arrayBuffer());
           const carpetas = Array.from(new Set(it.estados.map(carpetaEstado)));
-          carpetas.forEach((c) => archivos.push({ nombre: `${carpetaTurno}/${c}/Locker ${it.n} - ${i + 1}.jpg`, datos }));
+          carpetas.forEach((c) => archivos.push({ nombre: `${carpetaTurno}/${limpiarNombre(nombreArea(it))}/${c}/Locker ${it.n} - ${i + 1}.jpg`, datos }));
         }
       }
     }
@@ -1581,13 +1921,13 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
   }
 
   async function compartirExcelDia(fecha) {
-    toast('Armando el Excel del día...', 2500);
+    toast('Armando los Excel del día...', 2500);
     try {
-      const file = await crearExcelDia(fecha);
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file], title: file.name }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+      const files = await excelesDia(fecha);
+      if (navigator.canShare && navigator.canShare({ files })) {
+        try { await navigator.share({ files, title: `Lockers ${fechaArchivo(fecha)}` }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
       }
-      descargar(file);
+      files.forEach((f, i) => setTimeout(() => descargar(f), i * 350));
     } catch (e) { toast('No se pudo armar el Excel', 3500); }
   }
 
@@ -1595,6 +1935,17 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     const t = e.target;
     const turno = t.closest('[data-turno]');
     if (turno) { turnoElegido = turno.dataset.turno; pintarInicio(); return; }
+    const ar = t.closest('[data-area]');
+    if (ar) {
+      if ($('form-locker').classList.contains('hoja')) cerrarHoja();
+      else if (editando || numeroLimpio() || fotosTemp.length) limpiarFormulario();
+      areaActual = ar.dataset.area;
+      pintarRecorrido();
+      return;
+    }
+    const cu = t.closest('[data-cuadro]');
+    if (cu) { abrirHoja(cu.dataset.cuadro); return; }
+    if (t.closest('#hoja-cerrar') || t.id === 'hoja-fondo') { cerrarHoja(); return; }
     const est = t.closest('[data-estado]');
     if (est) {
       const v = ESTADOS[Number(est.dataset.estado)].n;
@@ -1623,7 +1974,9 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     const ent = t.closest('[data-entrar]');
     if (ent) { perfilesGet().then((l) => { const p = l.find((x) => x.hid === ent.dataset.entrar); if (p) pedirClave(p); }); return; }
     const tem = t.closest('[data-tema]');
-    if (tem) { pfTema = tem.dataset.tema; aplicarTema(pfTema); pintarEditorPerfil(); return; }
+    if (tem) { pfTema = tem.dataset.tema; pintarEditorPerfil(); return; }
+    const esb = t.closest('[data-estilo]');
+    if (esb) { pfEstilo = esb.dataset.estilo; pintarEditorPerfil(); return; }
     const col = t.closest('[data-color]');
     if (col) { pfColor = col.dataset.color; pintarEditorPerfil(); return; }
     const rec = t.closest('[data-rec]');
@@ -1632,8 +1985,10 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
 
   $('btn-empezar').onclick = empezar;
   $('btn-nuevo-perfil').onclick = () => abrirEditorPerfil(null);
+  $('btn-entrar-id').onclick = entrarConId;
   $('btn-onedrive-entrar').onclick = () => menuOneDrive();
-  $('pf-cancelar').onclick = async () => { const p = await perfilActual(); aplicarTema(p ? p.tema : 'claro'); irRecorrido(); };
+  $('pf-cancelar').onclick = async () => { const p = await perfilActual(); aplicarTema(p ? p.tema : 'claro', p); irRecorrido(); };
+  document.addEventListener('input', (e) => { if (e.target && e.target.id === 'pf-color-libre') { pfColor = e.target.value; const i = document.activeElement === e.target; pintarEditorPerfil(); if (i) { const n = $('pf-color-libre'); if (n) n.focus(); } } });
   $('pf-guardar').onclick = guardarPerfil;
   $('pf-nombre').addEventListener('input', () => { if (!pfFoto) pintarEditorPerfil(); });
   $('pf-foto-btn').onclick = () => $('pf-foto-input').click();
@@ -1647,9 +2002,9 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
   document.addEventListener('input', (e) => { const el = e.target; if (el.dataset && el.dataset.campoTxt != null) camposVal[CAMPOS[Number(el.dataset.campoTxt)].nombre] = el.value; });
   $('in-locker').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
   $('btn-guardar-locker').onclick = guardarLocker;
-  $('btn-cancelar-edicion').onclick = limpiarFormulario;
+  $('btn-cancelar-edicion').onclick = () => { if ($('form-locker').classList.contains('hoja')) cerrarHoja(); else limpiarFormulario(); };
   $('btn-ir-terminar').onclick = () => {
-    if (numeroLimpio() || fotosTemp.length) { toast('Tenés un locker sin guardar. Guardalo o borrá el número primero.', 3500); return; }
+    if (!$('form-locker').classList.contains('oculto') && (numeroLimpio() || fotosTemp.length)) { toast('Tenés un locker sin guardar. Guardalo o borrá el número primero.', 3500); return; }
     pintarTerminar(); mostrar('terminar');
   };
   $('btn-volver-rec').onclick = async () => { actual.obs = $('in-obs').value; await guardarActual(); pintarRecorrido(); mostrar('recorrido'); };
@@ -1827,11 +2182,11 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
       for (let i = 0; i < it.fotos.length; i++) {
         const fid = it.fotos[i];
         Array.from(new Set(it.estados.map(carpetaEstado))).forEach((c) => {
-          tareas.push(async () => { const f = await fotoGet(fid); if (f && f.blob) await subirArchivo(carpeta, [raiz, turno, c, `Locker ${it.n} - ${i + 1}.jpg`], f.blob, 'image/jpeg'); });
+          tareas.push(async () => { const f = await fotoGet(fid); if (f && f.blob) await subirArchivo(carpeta, [raiz, turno, limpiarNombre(nombreArea(it)), c, `Locker ${it.n} - ${i + 1}.jpg`], f.blob, 'image/jpeg'); });
         });
       }
     }
-    tareas.push(async () => { const x = await crearExcelDia(r.fecha); await subirArchivo(carpeta, [raiz, x.name], x, x.type); });
+    tareas.push(async () => { for (const x of await excelesDia(r.fecha)) await subirArchivo(carpeta, [raiz, x.name], x, x.type); });
     for (let k = 0; k < tareas.length; k++) { avance(k, tareas.length); await tareas[k](); }
     avance(tareas.length, tareas.length);
   }
