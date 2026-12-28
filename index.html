@@ -245,6 +245,11 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
 .modal p{font-size:14px;color:#334155}
 .pasos{font-size:14px;color:#334155;padding-left:18px;display:flex;flex-direction:column;gap:4px}
 .cargando{opacity:.6;pointer-events:none}
+.firma{text-align:center;font-size:12px;color:#94a3b8;margin:22px 0 8px;letter-spacing:.2px}
+.firma b{color:#64748b;font-weight:700}
+html.oscuro .firma b{color:#cbd5e1}
+.ayuda.req{color:#b45309;font-weight:700}
+html.oscuro .ayuda.req{color:#fbbf24}
 </style>
 </head>
 <body>
@@ -263,11 +268,12 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
   <div id="anuncio" class="anuncio hidden"></div>
   <div id="version-banner" class="version-banner hidden"><div style="flex:1"><b>Hay una versión nueva de la app</b><span id="version-nota"></span></div><button type="button" class="boton" id="btn-actualizar">Actualizar</button></div>
   <main id="v-entrar" class="hidden">
-    <div class="card bienvenida"><div class="tit">¿Quién hace el recorrido?</div><div class="ayuda" style="margin-top:0">Tocá tu perfil, o si no sale en este cel, entrá con tu ID.</div></div>
+    <div class="card bienvenida"><div class="tit" id="tx-entrarTit">¿Quién hace el recorrido?</div><div class="ayuda" style="margin-top:0" id="tx-entrarAyuda">Tocá tu perfil, o si no sale en este cel, entrá con tu ID.</div></div>
     <div id="lista-perfiles" class="perfiles"></div>
     <button class="boton" id="btn-entrar-id" type="button">🔑 Entrar con mi ID</button>
     <button class="boton claro" id="btn-nuevo-perfil" type="button">+ Crear mi perfil</button>
     <button class="boton claro" id="btn-onedrive-entrar" type="button">☁️ OneDrive</button>
+    <div class="firma">Creado por <b>Ryan Mora</b><span id="firma-v"></span></div>
   </main>
 
   <main id="v-perfil" class="hidden">
@@ -324,24 +330,25 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     <div class="card hidden" id="card-cuadros">
       <div class="tit" style="display:flex;justify-content:space-between"><span id="cuadros-tit"></span><span id="cuadros-cant"></span></div>
       <div class="grid-lk" id="grid-lk"></div>
-      <div class="ayuda">Tocá un locker para anotarlo. Los de color ya están anotados.</div>
+      <div class="ayuda" id="tx-ayudaGrid">Tocá un locker para anotarlo. Los de color ya están anotados.</div>
     </div>
     <div id="hoja-fondo" class="hoja-fondo hidden"></div>
     <div id="form-locker">
     <div class="hoja-cab hidden" id="hoja-cab"><h3 id="hoja-tit"></h3><button type="button" id="hoja-cerrar" aria-label="Cerrar">✕</button></div>
     <div class="card" id="card-numero">
-      <div class="tit">Número de locker</div>
+      <div class="tit" id="tx-titNumero">Número de locker</div>
       <input id="in-locker" class="campo grande" inputmode="numeric" maxlength="8" placeholder="000" autocomplete="off">
       <div class="ayuda hidden" id="aviso-repetido"></div>
     </div>
     <div class="card">
-      <div class="tit">Estado</div>
+      <div class="tit" id="tx-titEstado">Estado</div>
       <div class="chips" id="chips-estado"></div>
-      <div class="ayuda">Podés marcar más de uno.</div>
+      <div class="ayuda" id="tx-ayudaEstado">Podés marcar más de uno.</div>
+      <div class="ayuda req hidden" id="aviso-req"></div>
     </div>
     <div class="card hidden" id="card-campos"><div id="campos-extra"></div></div>
     <div class="card">
-      <div class="tit">Fotos</div>
+      <div class="tit" id="tx-titFotos">Fotos</div>
       <div class="fotos" id="fotos-locker"></div>
       <input id="in-foto" type="file" accept="image/*" capture="environment" class="hidden">
       <input id="in-foto-galeria" type="file" accept="image/*" multiple class="hidden">
@@ -356,7 +363,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
       <div class="tit" id="tit-anotados">Anotados en este recorrido</div>
       <div class="lista" id="lista-anotados"></div>
     </div>
-    <button class="boton" id="btn-ir-terminar" type="button">Terminar recorrido</button>
+    <button class="boton" id="btn-ir-terminar" type="button"><span id="tx-btnTerminar">Terminar recorrido</span></button>
     <button class="boton claro" id="btn-cancelar-rec" type="button">Cancelar recorrido</button>
   </main>
 
@@ -368,10 +375,10 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     </div>
     <div class="card"><div class="lista" id="lista-resumen"></div></div>
     <div class="card">
-      <div class="tit">Observaciones para el siguiente turno</div>
+      <div class="tit" id="tx-titObs">Observaciones para el siguiente turno</div>
       <textarea id="in-obs" class="campo" maxlength="1000" placeholder="Ej: El 245 se reportó a supervisión..."></textarea>
     </div>
-    <button class="boton" id="btn-finalizar" type="button">Terminar y subir</button>
+    <button class="boton" id="btn-finalizar" type="button"><span id="tx-btnFinalizar">Terminar y subir</span></button>
     <button class="boton claro" id="btn-volver-rec" type="button">Volver al recorrido</button>
   </main>
 
@@ -538,7 +545,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
   function nombresEstados() { return ESTADOS.map((e) => e.n); }
   function codigoDe(n) { const e = ESTADOS.find((x) => x.n === n) || ESTADOS_BASE.find((x) => x.n === n); return e && e.c ? e.c : ''; }
   function etiquetaEstado(n) { const c = codigoDe(n); return c ? `${c} · ${n}` : n; }
-  function colorEstado(n) { const i = ESTADOS.findIndex((x) => x.n === n); return i < 0 ? 9 : i % 9; }
+  function colorEstado(n) { const i = ESTADOS.findIndex((x) => x.n === n); if (i < 0) return 9; const c = ESTADOS[i].col; return Number.isInteger(c) && c >= 0 && c <= 9 ? c : i % 9; }
   function turnoSegunHora(fecha) {
     const h = fecha.getHours();
     let elegido = null;
@@ -622,6 +629,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
   async function perfilActual() { if (!sesion) return null; return (await perfilesGet()).find((p) => p.hid === sesion.hid) || null; }
 
   async function pintarEntrar(avisar) {
+    $('firma-v').textContent = ' · v' + LK_VERSION;
     const l = await perfilesGet();
     $('lista-perfiles').innerHTML = l.length ? l.map((p) => `<button type="button" class="perfil-btn" data-entrar="${p.hid}" style="--c:${esc(p.color)};--c-suave:rgba(${hexRgb(p.color).join(',')},.18)">${avatar(p, 'g')}<b>${esc(nombreCorto(p.nombre))}</b><small>${esc(p.id)}</small></button>`).join('') : '<div class="card vacio" style="grid-column:1/-1">Todavía no hay perfiles en este cel. Tocá <b>Crear mi perfil</b>.</div>';
     if (actual && avisar) {
@@ -996,8 +1004,40 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     return urls.get(id);
   }
 
+  const TEXTOS_BASE = {
+    entrarTit: '¿Quién hace el recorrido?',
+    entrarAyuda: 'Tocá tu perfil, o si no sale en este cel, entrá con tu ID.',
+    titNumero: 'Número de locker',
+    titEstado: 'Estado',
+    ayudaEstado: 'Podés marcar más de uno.',
+    titFotos: 'Fotos',
+    notaPh: 'Nota del locker (opcional)',
+    btnGuardar: 'Guardar locker',
+    ayudaGrid: 'Tocá un locker para anotarlo. Los de color ya están anotados.',
+    btnTerminar: 'Terminar recorrido',
+    titObs: 'Observaciones para el siguiente turno',
+    obsPh: 'Ej: El 245 se reportó a supervisión...',
+    btnFinalizar: 'Terminar y subir'
+  };
+  let TEXTOS = Object.assign({}, TEXTOS_BASE);
+  function aplicarTextos() {
+    Object.keys(TEXTOS_BASE).forEach((k) => { const el = $('tx-' + k); if (el) el.textContent = TEXTOS[k]; });
+    $('in-nota').placeholder = TEXTOS.notaPh;
+    $('in-obs').placeholder = TEXTOS.obsPh;
+    if (!editando) $('btn-guardar-locker').textContent = TEXTOS.btnGuardar;
+  }
+  function estadosDelArea() { return ESTADOS.map((e, i) => ({ e, i })).filter((x) => !x.e.areas || !x.e.areas.length || x.e.areas.includes(areaActual)); }
+  function avisoRequisitos() {
+    const sel = ESTADOS.filter((e) => estadosSel.includes(e.n));
+    const pide = [];
+    if (sel.some((e) => e.foto)) pide.push('foto');
+    if (sel.some((e) => e.nota)) pide.push('nota');
+    const box = $('aviso-req');
+    if (pide.length) { box.textContent = `Este estado pide ${pide.join(' y ')}.`; box.classList.remove('hidden'); } else box.classList.add('hidden');
+  }
   function chipsEstado() {
-    $('chips-estado').innerHTML = ESTADOS.map((e, i) => `<button type="button" class="chip ${estadosSel.includes(e.n) ? 'on' : ''}" data-estado="${i}">${e.c ? `<b class="cod">${esc(e.c)}</b>` : ''}${esc(e.n)}</button>`).join('');
+    $('chips-estado').innerHTML = estadosDelArea().map(({ e, i }) => `<button type="button" class="chip ${estadosSel.includes(e.n) ? 'on' : ''}" data-estado="${i}">${e.c ? `<b class="cod">${esc(e.c)}</b>` : ''}${esc(e.n)}</button>`).join('');
+    avisoRequisitos();
   }
 
   function numeroLimpio() { return $('in-locker').value.replace(/\D/g, '').replace(/^0+(?=\d)/, ''); }
@@ -1035,8 +1075,11 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     MS_CLIENT = typeof c.msClientId === 'string' ? c.msClientId.trim() : '';
     MS_TENANT = typeof c.msTenant === 'string' && (['common', 'consumers', 'organizations'].includes(c.msTenant) || /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(c.msTenant)) ? c.msTenant : 'common';
     pintarBotonOD();
-    const e = lista(c.estados).filter((x) => x.n).map((x) => ({ c: String(x.c || ''), n: String(x.n) }));
-    if (e.length && nuevo) ESTADOS = e;
+    const e = lista(c.estados).filter((x) => x.n).map((x) => ({ c: String(x.c || ''), n: String(x.n), col: Number.isInteger(x.col) ? x.col : null, foto: !!x.foto, nota: !!x.nota, areas: lista(x.areas).map(String) }));
+    if (e.length) ESTADOS = e;
+    TEXTOS = Object.assign({}, TEXTOS_BASE);
+    if (c.textos && typeof c.textos === 'object') Object.keys(TEXTOS_BASE).forEach((k) => { if (typeof c.textos[k] === 'string' && c.textos[k].trim()) TEXTOS[k] = c.textos[k].trim().slice(0, 120); });
+    aplicarTextos();
     const ar = lista(c.areas).filter((x) => x && x.id && x.nombre).map((x) => ({ id: String(x.id), nombre: String(x.nombre), tipo: x.tipo === 'cuadros' ? 'cuadros' : 'libre', desde: Number(x.desde) || 1, hasta: Number(x.hasta) || 0, quitar: lista(x.quitar).map(String), agregar: lista(x.agregar).map(String) }));
     if (ar.length) AREAS = ar;
     if (!areaPorId(areaActual)) areaActual = areaPrincipalId();
@@ -1153,7 +1196,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     estadosSel = [];
     fotosTemp = [];
     editando = null;
-    $('btn-guardar-locker').textContent = 'Guardar locker';
+    $('btn-guardar-locker').textContent = TEXTOS.btnGuardar;
     $('btn-cancelar-edicion').classList.add('hidden');
     $('aviso-repetido').classList.add('hidden');
     chipsEstado();
@@ -1291,6 +1334,11 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     const n = numeroLimpio();
     if (!n) { toast('Escribí el número de locker'); $('in-locker').focus(); return; }
     if (!estadosSel.length) { toast('Tocá al menos un estado'); return; }
+    const selE = ESTADOS.filter((e) => estadosSel.includes(e.n));
+    const pideFoto = selE.find((e) => e.foto);
+    if (pideFoto && !fotosTemp.length) { toast(`${pideFoto.n} pide al menos una foto`); return; }
+    const pideNota = selE.find((e) => e.nota);
+    if (pideNota && !$('in-nota').value.trim()) { toast(`${pideNota.n} pide una nota`); $('in-nota').focus(); return; }
     const falta = CAMPOS.find((c) => c.obligatorio && !String(camposVal[c.nombre] || '').trim());
     if (falta) { toast(`Falta llenar: ${falta.nombre}`); return; }
     const extra = CAMPOS.map((c) => ({ n: c.nombre, v: String(camposVal[c.nombre] || '').trim() })).filter((x) => x.v);
@@ -1482,6 +1530,13 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
       procesarCola(true);
       return;
     }
+    if (!MS_CLIENT && await carpetaLocal()) {
+      sesion = null; await kvDel('sesion');
+      irRecorrido();
+      const ok = await guardarEnCarpeta(r);
+      if (!ok) { mostrar('historial'); pintarHistorial(); }
+      return;
+    }
     instruccionesSubir(r, (ok) => {
       toast(ok ? 'Recorrido terminado ✔ Se cerró tu sesión.' : 'Recorrido guardado. Falta subirlo: está en Historial. Se cerró tu sesión.', 4000);
       sesion = null; kvDel('sesion');
@@ -1510,6 +1565,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     $('det-lista').innerHTML = filas.join('') || '<div class="vacio">Sin lockers anotados en este recorrido.</div>';
     $('det-obs').textContent = r.obs || 'Sin observaciones.';
     $('btn-det-compartir').textContent = r.compartido ? 'Subir otra vez a OneDrive' : 'Subir a OneDrive';
+    if (!MS_CLIENT) carpetaLocal().then((h) => { if (h) $('btn-det-compartir').textContent = r.local ? '📁 Guardar otra vez en la carpeta' : '📁 Guardar en la carpeta'; });
     mostrar('detalle');
     $('cab-tit').textContent = 'Detalle del recorrido';
     $('cab-sub').textContent = r.oficial;
@@ -1941,6 +1997,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
       if ($('form-locker').classList.contains('hoja')) cerrarHoja();
       else if (editando || numeroLimpio() || fotosTemp.length) limpiarFormulario();
       areaActual = ar.dataset.area;
+      chipsEstado();
       pintarRecorrido();
       return;
     }
@@ -2024,6 +2081,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     const r = await recGet(detalleId);
     if (!r) return;
     if (await odListo()) { await encolar(r.id); procesarCola(true); return; }
+    if (!MS_CLIENT && await carpetaLocal()) { if (await guardarEnCarpeta(r)) abrirDetalle(r.id); return; }
     instruccionesSubir(r, (ok) => { if (ok) abrirDetalle(r.id); });
   };
   $('btn-onedrive').onclick = menuOneDrive;
@@ -2044,6 +2102,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     const o = await odEstado();
     const b = $('btn-onedrive');
     if (!b) return;
+    if (!MS_CLIENT) { const h = await carpetaLocal(); b.textContent = h ? `📁 Se guarda en la carpeta "${h.name}"` : (PUEDE_CARPETA ? '📁 Elegir carpeta para guardar' : '☁️ OneDrive'); return; }
     b.textContent = o.carpeta ? `☁️ OneDrive: sube solo a "${o.carpeta.nombre}"` : (o.refresh ? '☁️ OneDrive: falta elegir la carpeta' : '☁️ Conectar OneDrive');
   }
 
@@ -2150,7 +2209,10 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     const o = await odEstado();
     const caja = $('modal-caja');
     if (!MS_CLIENT) {
-      caja.innerHTML = `<h3>OneDrive</h3><p>Para que suba solo, primero hay que poner el ID de la app de Microsoft en el admin de lockers. Mientras tanto se sube con <b>Compartir</b>.</p><button type="button" class="boton claro" id="od-cerrar">Cerrar</button>`;
+      const h = await carpetaLocal();
+      caja.innerHTML = PUEDE_CARPETA
+        ? `<h3>Guardar en el cel</h3><p>Mientras no esté OneDrive, cada recorrido se guarda solo en una carpeta del cel, con las mismas carpetas: <b>fecha → turno → área → estado</b>, más el PDF y los Excel.</p>${h ? `<div class="od-estado ok">Se guarda en: <b>${esc(h.name)}</b></div>` : ''}<button type="button" class="boton" id="loc-elegir">📁 ${h ? 'Cambiar carpeta' : 'Elegir carpeta'}</button>${h ? '<button type="button" class="boton claro" id="loc-quitar">Dejar de guardar en la carpeta</button>' : ''}<button type="button" class="boton claro" id="od-cerrar">Cerrar</button>`
+        : `<h3>OneDrive</h3><p>Para que suba solo, primero hay que poner el ID de la app de Microsoft en el admin de lockers. Este cel no deja elegir una carpeta, así que mientras tanto se sube con <b>Compartir</b> o con el ZIP del Historial.</p><button type="button" class="boton claro" id="od-cerrar">Cerrar</button>`;
     } else if (!o.refresh) {
       caja.innerHTML = `<h3>Conectar OneDrive</h3><p>Entrás una vez con la cuenta de Microsoft que tiene acceso a la carpeta, elegís la carpeta y listo: cada recorrido se sube solo y se crean las carpetas por fecha, turno y estado.</p><button type="button" class="boton" id="od-conectar">Conectar con Microsoft</button><button type="button" class="boton claro" id="od-cerrar">Cancelar</button>`;
     } else {
@@ -2164,17 +2226,19 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     $('modal').classList.remove('hidden');
     $('od-cerrar').onclick = () => $('modal').classList.add('hidden');
     if ($('od-conectar')) $('od-conectar').onclick = () => odConectar('carpeta');
+    if ($('loc-elegir')) $('loc-elegir').onclick = async () => { $('modal').classList.add('hidden'); await elegirCarpetaLocal(); };
+    if ($('loc-quitar')) $('loc-quitar').onclick = async () => { await kvDel('carpetaLocal'); $('modal').classList.add('hidden'); pintarBotonOD(); toast('Ya no se guarda en la carpeta'); };
     if ($('od-carpeta')) $('od-carpeta').onclick = abrirElegirCarpeta;
     if ($('od-reintentar')) $('od-reintentar').onclick = () => { $('modal').classList.add('hidden'); procesarCola(true); };
     if ($('od-salir')) $('od-salir').onclick = () => confirmar('¿Desconectar OneDrive?', 'Se deja de subir solo. Lo que ya se subió se queda en OneDrive.', 'Sí, desconectar', async () => { await kvSet('onedrive', {}); pintarBotonOD(); toast('OneDrive desconectado'); }, true);
   }
 
   function rutaGraph(partes) { return partes.map((x) => encodeURIComponent(x)).join('/'); }
-  async function subirArchivo(carpeta, ruta, datos, tipo) {
+  async function subirOD(carpeta, ruta, datos, tipo) {
     return gfetch(`/drives/${carpeta.driveId}/items/${carpeta.id}:/${rutaGraph(ruta)}:/content?@microsoft.graph.conflictBehavior=replace`, { method: 'PUT', body: datos, tipo });
   }
 
-  async function subirRecorrido(r, carpeta, avance) {
+  async function subirRecorrido(r, carpeta, avance, subirArchivo = subirOD) {
     const raiz = fechaArchivo(r.fecha);
     const turno = `Turno ${infoTurno(r).nombre}`;
     const tareas = [];
@@ -2190,6 +2254,53 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     tareas.push(async () => { for (const x of await excelesDia(r.fecha)) await subirArchivo(carpeta, [raiz, x.name], x, x.type); });
     for (let k = 0; k < tareas.length; k++) { avance(k, tareas.length); await tareas[k](); }
     avance(tareas.length, tareas.length);
+  }
+
+  const PUEDE_CARPETA = (() => { try { return 'showDirectoryPicker' in window && window.self === window.top; } catch (e) { return false; } })();
+  async function carpetaLocal() { try { return (await kvGet('carpetaLocal')) || null; } catch (e) { return null; } }
+  async function permisoCarpeta(h, pedir) {
+    try {
+      if (typeof h.queryPermission !== 'function') return true;
+      if (await h.queryPermission({ mode: 'readwrite' }) === 'granted') return true;
+      if (pedir && await h.requestPermission({ mode: 'readwrite' }) === 'granted') return true;
+    } catch (e) {}
+    return false;
+  }
+  async function elegirCarpetaLocal() {
+    try {
+      const h = await window.showDirectoryPicker({ id: 'casilleros', mode: 'readwrite', startIn: 'documents' });
+      await kvSet('carpetaLocal', h);
+      toast(`📁 Listo: se guarda en la carpeta "${h.name}"`, 3500);
+      pintarBotonOD();
+      return h;
+    } catch (e) {
+      if (e.name !== 'AbortError') toast('Este cel no dejó elegir la carpeta (' + String(e.message).slice(0, 60) + ')', 5000);
+      return null;
+    }
+  }
+  async function escribirLocal(dir, ruta, datos) {
+    let d = dir;
+    for (const parte of ruta.slice(0, -1)) d = await d.getDirectoryHandle(parte, { create: true });
+    const fh = await d.getFileHandle(ruta[ruta.length - 1], { create: true });
+    const w = await fh.createWritable();
+    await w.write(datos);
+    await w.close();
+  }
+  async function guardarEnCarpeta(r) {
+    const h = await carpetaLocal();
+    if (!h) return false;
+    if (!(await permisoCarpeta(h, true))) { toast('La app no tiene permiso para la carpeta. Tocá 📁 y elegila otra vez.', 5000); return false; }
+    try {
+      await subirRecorrido(r, h, (k, n) => toast(`📁 Guardando Turno ${infoTurno(r).nombre}: ${k} de ${n} archivos`, 60000), escribirLocal);
+      r.compartido = Date.now();
+      r.local = Date.now();
+      await recPut(r);
+      toast(`📁 Guardado en la carpeta "${h.name}" ✔`, 3500);
+      return true;
+    } catch (e) {
+      toast('No se pudo guardar en la carpeta (' + String(e.message).slice(0, 70) + ')', 5000);
+      return false;
+    }
   }
 
   async function encolar(id) {
