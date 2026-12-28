@@ -1,6 +1,33 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script>
+var LK_VERSION = 1;
+(function () {
+  try {
+    if (location.hash === '#original') return;
+    var c = JSON.parse(localStorage.getItem('lk_app_cache') || 'null');
+    if (!c || !c.v || typeof c.codigo !== 'string' || c.v <= LK_VERSION) return;
+    if (localStorage.getItem('lk_fallo_v') === String(c.v)) return;
+    if (localStorage.getItem('lk_intentando') === String(c.v)) {
+      localStorage.setItem('lk_fallo_v', String(c.v));
+      localStorage.removeItem('lk_intentando');
+      return;
+    }
+    localStorage.setItem('lk_intentando', String(c.v));
+    window.__lkCambiando = true;
+    document.write('<plaintext style="display:none">');
+    window.addEventListener('DOMContentLoaded', function () {
+      setTimeout(function () {
+        window.__lkCambiando = false;
+        document.open();
+        document.write(c.codigo);
+        document.close();
+      }, 0);
+    });
+  } catch (e) {}
+})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
@@ -65,6 +92,55 @@ textarea.campo{resize:vertical;min-height:80px}
 .od-ruta{font-size:12px;color:#64748b;word-break:break-word}
 .od-estado{font-size:13px;padding:10px 12px;border-radius:10px;background:#f1f5f9}
 .od-estado.ok{background:#dcfce7;color:#166534}
+.perfiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.perfil-btn{background:#fff;border:1px solid var(--linea);border-radius:16px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;border-top:6px solid var(--c,#f59e0b)}
+.perfil-btn b{font-size:14px;line-height:1.2}
+.perfil-btn small{font-size:11px;color:var(--suave);font-weight:700}
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;overflow:hidden;flex:none;background:var(--c,#f59e0b);box-shadow:0 0 0 3px #fff,0 0 0 5px var(--c,#f59e0b)}
+.av img{width:100%;height:100%;object-fit:cover}
+.av.g{width:64px;height:64px;font-size:22px}.av.m{width:44px;height:44px;font-size:16px}.av.p{width:30px;height:30px;font-size:12px;box-shadow:0 0 0 2px #fff,0 0 0 3px var(--c,#f59e0b)}
+.mi-perfil{display:flex;align-items:center;gap:14px;border-left:6px solid var(--c,#f59e0b)}
+.mi-perfil .dat{flex:1;min-width:0}
+.mi-perfil .dat b{display:block;font-size:16px}
+.mi-perfil .dat small{color:var(--suave);font-weight:700;font-size:12px}
+.mi-perfil .acc2{display:flex;flex-direction:column;gap:6px}
+.perfil-editor{display:flex;flex-direction:column;align-items:center;gap:10px}
+.foto-grande{width:112px;height:112px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--c,#f59e0b);color:#fff;font-size:38px;font-weight:800;box-shadow:0 0 0 4px #fff,0 0 0 8px var(--c,#f59e0b)}
+.foto-grande img{width:100%;height:100%;object-fit:cover}
+.paleta{display:flex;flex-wrap:wrap;gap:10px}
+.paleta button{width:40px;height:40px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 0 0 2px #e2e8f0}
+.paleta button.on{box-shadow:0 0 0 3px var(--c);transform:scale(1.08)}
+.version-banner{margin:12px 14px 0;background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;border-radius:12px;padding:10px 12px;font-size:14px;display:flex;align-items:center;gap:10px}
+.version-banner b{display:block}
+.version-banner .boton{width:auto;flex:none;padding:9px 12px;font-size:13px;background:#059669;color:#fff}
+.bienvenida{text-align:center}
+html.oscuro{--fondo:#0b1117;--card:#151d26;--linea:#263241;--texto:#e6edf3;--suave:#94a3b8}
+html.oscuro body{background:var(--fondo);color:var(--texto)}
+html.oscuro header{background:#05080c}
+html.oscuro .chip,html.oscuro .campo,html.oscuro .mas,html.oscuro .boton.claro,html.oscuro .perfil-btn,html.oscuro .res div,html.oscuro .modal .caja,html.oscuro .od-item{background:#151d26;color:var(--texto);border-color:#2d3a4a}
+html.oscuro .chip.on{background:#f59e0b;color:#0f172a;border-color:#f59e0b}
+html.oscuro .chip .cod{background:#263241;color:#e6edf3}
+html.oscuro .chip.on .cod{background:#0f172a;color:#f59e0b}
+html.oscuro .campo::placeholder{color:#64748b}
+html.oscuro .campo:focus{border-color:#f59e0b}
+html.oscuro nav{background:#05080c;border-color:#1c2632}
+html.oscuro nav button.on{color:#f59e0b}
+html.oscuro .lista .fila,html.oscuro .rec,html.oscuro .hist-item,html.oscuro .est-fila,html.oscuro .od-item{border-color:#1f2a36}
+html.oscuro .acc button{background:#1f2a36}
+html.oscuro .nota-ant{background:#2a2012;border-color:#6b4f1a;color:#fcd34d}
+html.oscuro .od-estado{background:#1f2a36}
+html.oscuro .od-estado.ok{background:#0f2e1f;color:#86efac}
+html.oscuro .version-banner{background:#0f2e1f;border-color:#166534;color:#86efac}
+html.oscuro .av{box-shadow:0 0 0 3px #151d26,0 0 0 5px var(--c,#f59e0b)}
+html.oscuro .av.p{box-shadow:0 0 0 2px #151d26,0 0 0 3px var(--c,#f59e0b)}
+html.oscuro .foto-grande{box-shadow:0 0 0 4px #151d26,0 0 0 8px var(--c,#f59e0b)}
+html.oscuro .paleta button{border-color:#151d26;box-shadow:0 0 0 2px #2d3a4a}
+html.oscuro .paleta button.on{box-shadow:0 0 0 3px var(--c)}
+html.oscuro .modal h3,html.oscuro .modal p,html.oscuro .pasos{color:var(--texto)}
+html.oscuro .extra{color:#cbd5e1}
+html.oscuro .e0{background:#3b2414;color:#fdba74}html.oscuro .e1,html.oscuro .e5{background:#3b1517;color:#fca5a5}html.oscuro .e2{background:#3a2e0c;color:#fde047}html.oscuro .e3{background:#1e1f4a;color:#a5b4fc}html.oscuro .e4{background:#3b1530;color:#f9a8d4}html.oscuro .e6{background:#12284a;color:#93c5fd}html.oscuro .e7{background:#2c1748;color:#d8b4fe}html.oscuro .e8{background:#0f2e1f;color:#86efac}html.oscuro .e9{background:#1f2a36;color:#cbd5e1}
+html.oscuro .etq{background:#0f2e1f;color:#86efac}
+html.oscuro .etq.pend{background:#3b1517;color:#fca5a5}
 .anuncio{margin:12px 14px 0;background:#0f172a;color:#fde68a;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;white-space:pre-wrap}
 .anuncio b{color:#f59e0b}
 .cx{margin-bottom:12px}
@@ -136,13 +212,50 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
   </header>
 
   <div id="anuncio" class="anuncio hidden"></div>
+  <div id="version-banner" class="version-banner hidden"><div style="flex:1"><b>Hay una versión nueva de la app</b><span id="version-nota"></span></div><button type="button" class="boton" id="btn-actualizar">Actualizar</button></div>
+  <main id="v-entrar" class="hidden">
+    <div class="card bienvenida"><div class="tit">¿Quién hace el recorrido?</div><div class="ayuda" style="margin-top:0">Tocá tu perfil y poné tu contraseña.</div></div>
+    <div id="lista-perfiles" class="perfiles"></div>
+    <button class="boton" id="btn-nuevo-perfil" type="button">+ Crear mi perfil</button>
+    <button class="boton claro" id="btn-onedrive-entrar" type="button">☁️ OneDrive</button>
+  </main>
+
+  <main id="v-perfil" class="hidden">
+    <div class="card perfil-editor">
+      <div class="foto-grande" id="pf-foto"><span id="pf-letras">?</span></div>
+      <input id="pf-foto-input" type="file" accept="image/*" class="hidden">
+      <div class="fila-btn"><button type="button" class="boton claro peq" id="pf-foto-btn">📷 Poner foto</button><button type="button" class="boton claro peq hidden" id="pf-foto-quitar">Quitar foto</button></div>
+    </div>
+    <div class="card" id="pf-card-id">
+      <div class="tit">Tu ID de K9</div>
+      <input id="pf-id" class="campo" placeholder="K-000000" maxlength="10" autocomplete="off" style="text-transform:uppercase;font-weight:800;letter-spacing:1px">
+    </div>
+    <div class="card">
+      <div class="tit">Tu nombre</div>
+      <input id="pf-nombre" class="campo" placeholder="Nombre y apellidos" maxlength="50" autocomplete="off">
+    </div>
+    <div class="card">
+      <div class="tit">Tu color</div>
+      <div class="paleta" id="pf-paleta"></div>
+    </div>
+    <div class="card">
+      <div class="tit">Tema de la app</div>
+      <div class="chips" id="pf-tema"><button type="button" class="chip" data-tema="claro">☀️ Claro</button><button type="button" class="chip" data-tema="oscuro">🌙 Oscuro</button></div>
+    </div>
+    <div class="card" id="pf-card-clave">
+      <div class="tit" id="pf-tit-clave">Contraseña</div>
+      <input id="pf-clave-actual" class="campo hidden" type="password" placeholder="Contraseña actual" autocomplete="current-password" style="margin-bottom:8px">
+      <input id="pf-clave" class="campo" type="password" placeholder="Mínimo 4 caracteres" autocomplete="new-password">
+      <input id="pf-clave2" class="campo" type="password" placeholder="Repetila" autocomplete="new-password" style="margin-top:8px">
+      <div class="ayuda" id="pf-ayuda-clave">Solo vos la sabés. Si se te olvida, Ryan te la puede restablecer.</div>
+    </div>
+    <button class="boton" id="pf-guardar" type="button">Guardar perfil</button>
+    <button class="boton claro" id="pf-cancelar" type="button">Cancelar</button>
+  </main>
+
   <main id="v-inicio">
     <div id="nota-anterior" class="nota-ant hidden"></div>
-    <div class="card">
-      <div class="tit">¿Quién hace el recorrido?</div>
-      <input id="in-oficial" class="campo" placeholder="Nombre del oficial" maxlength="40" list="lista-oficiales" autocomplete="off">
-      <datalist id="lista-oficiales"></datalist>
-    </div>
+    <div class="card mi-perfil" id="mi-perfil"></div>
     <div class="card">
       <div class="tit">Turno</div>
       <div class="chips" id="chips-turno"></div>
@@ -236,6 +349,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
 
 <script>
 (function () {
+  if (window.__lkCambiando) return;
   const ESTADOS_BASE = [
     { c: 'SC', n: 'Sin candado' },
     { c: 'CD', n: 'Candado dañado' },
@@ -269,6 +383,21 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
   const GRAPH = 'https://graph.microsoft.com/v1.0';
   const MS_SCOPES = 'Files.ReadWrite.All User.Read offline_access';
   let subiendo = false;
+  const DB_URL = 'https://romanacontrol-default-rtdb.firebaseio.com';
+  let PERMITIDOS = {};
+  let RESETS = {};
+  const COLORES = ['#f59e0b', '#ef4444', '#ec4899', '#a855f7', '#6366f1', '#3b82f6', '#06b6d4', '#10b981', '#84cc16', '#64748b'];
+  let sesion = null;
+  let editandoPerfil = null;
+  let pfColor = COLORES[0];
+  let pfFoto = '';
+  let pfTema = 'claro';
+  function aplicarTema(t) {
+    const osc = t === 'oscuro';
+    document.documentElement.classList.toggle('oscuro', osc);
+    const m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', osc ? '#05080c' : '#0f172a');
+  }
   const DIAS_FOTOS = 15;
   const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
@@ -373,6 +502,178 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     $('fecha').textContent = `${DIAS[d.getDay()]} ${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)} ${d.getFullYear()}`;
   }
 
+  async function sha(t) { const b = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t))); return Array.from(b).map((x) => x.toString(16).padStart(2, '0')).join(''); }
+  async function hashId(id) { return (await sha('lockers-k9:' + id.toUpperCase())).slice(0, 24); }
+  async function hashClave(clave, sal) {
+    const llave = await crypto.subtle.importKey('raw', new TextEncoder().encode(clave), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(sal), iterations: 120000 }, llave, 256);
+    return Array.from(new Uint8Array(bits)).map((x) => x.toString(16).padStart(2, '0')).join('');
+  }
+  const perfilesGet = async () => (await kvGet('perfiles')) || [];
+  const perfilesSet = (l) => kvSet('perfiles', l);
+  function iniciales(n) { return String(n || '?').trim().split(/\s+/).slice(0, 2).map((x) => x[0] || '').join('').toUpperCase() || '?'; }
+  function avatar(p, tam) { return `<div class="av ${tam}" style="--c:${esc(p.color || COLORES[0])}">${p.foto ? `<img src="${esc(p.foto)}" alt="">` : esc(iniciales(p.nombre))}</div>`; }
+  function nombreCorto(n) { const w = String(n || '').trim().split(/\s+/); return w.length > 2 ? `${w[0]} ${w[1]}` : n; }
+
+  async function perfilActual() { if (!sesion) return null; return (await perfilesGet()).find((p) => p.hid === sesion.hid) || null; }
+
+  async function pintarEntrar() {
+    const l = await perfilesGet();
+    $('lista-perfiles').innerHTML = l.length ? l.map((p) => `<button type="button" class="perfil-btn" data-entrar="${p.hid}" style="--c:${esc(p.color)}">${avatar(p, 'g')}<b>${esc(nombreCorto(p.nombre))}</b><small>${esc(p.id)}</small></button>`).join('') : '<div class="card vacio" style="grid-column:1/-1">Todavía no hay perfiles en este cel. Tocá <b>Crear mi perfil</b>.</div>';
+    if (actual) {
+      const p = l.find((x) => x.hid === actual.oficialHid);
+      toast(`Hay un recorrido en curso de ${p ? nombreCorto(p.nombre) : actual.oficial}. Que entre para terminarlo.`, 4500);
+    }
+  }
+
+  function pedirClave(p) {
+    if (!PERMITIDOS[p.hid]) { toast('Tu perfil está desactivado. Hablá con Ryan.', 4000); return; }
+    const reset = RESETS[p.hid] && Number(RESETS[p.hid]) > (p.claveTs || 0);
+    $('modal-caja').innerHTML = `<div style="display:flex;align-items:center;gap:12px">${avatar(p, 'm')}<div><h3>${esc(p.nombre)}</h3><div class="ayuda" style="margin:0">${esc(p.id)}</div></div></div>
+      ${reset ? '<p style="color:#b45309;font-weight:700">Ryan restableció tu contraseña. Poné una nueva.</p><input id="m-clave" class="campo" type="password" placeholder="Nueva contraseña (mínimo 4)" autocomplete="new-password"><input id="m-clave2" class="campo" type="password" placeholder="Repetila" autocomplete="new-password">' : '<input id="m-clave" class="campo" type="password" placeholder="Tu contraseña" autocomplete="current-password">'}
+      <div id="m-error" style="color:#dc2626;font-size:13px;min-height:16px"></div>
+      <button type="button" class="boton" id="m-si">Entrar</button><button type="button" class="boton claro" id="m-no">Cancelar</button>`;
+    $('modal').classList.remove('hidden');
+    setTimeout(() => $('m-clave').focus(), 50);
+    $('m-no').onclick = () => $('modal').classList.add('hidden');
+    const intentar = async () => {
+      const c = $('m-clave').value;
+      if (reset) {
+        if (c.length < 4) { $('m-error').textContent = 'Mínimo 4 caracteres'; return; }
+        if (c !== $('m-clave2').value) { $('m-error').textContent = 'No coinciden'; return; }
+        const l = await perfilesGet();
+        const x = l.find((y) => y.hid === p.hid);
+        x.sal = uid();
+        x.clave = await hashClave(c, x.sal);
+        x.claveTs = Date.now();
+        x.intentos = 0;
+        await perfilesSet(l);
+      } else {
+        const l = await perfilesGet();
+        const x = l.find((y) => y.hid === p.hid);
+        if (x.bloqueo && Date.now() < x.bloqueo) { $('m-error').textContent = `Demasiados intentos. Esperá ${Math.ceil((x.bloqueo - Date.now()) / 60000)} min.`; return; }
+        if ((await hashClave(c, x.sal)) !== x.clave) {
+          x.intentos = (x.intentos || 0) + 1;
+          if (x.intentos >= 5) { x.bloqueo = Date.now() + 5 * 60000; x.intentos = 0; }
+          await perfilesSet(l);
+          $('m-error').textContent = 'Contraseña incorrecta';
+          $('m-clave').value = '';
+          return;
+        }
+        x.intentos = 0; x.bloqueo = 0;
+        await perfilesSet(l);
+      }
+      $('modal').classList.add('hidden');
+      await iniciarSesion(p.hid);
+    };
+    $('m-si').onclick = intentar;
+    $('m-clave').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !reset) intentar(); });
+  }
+
+  async function iniciarSesion(hid) {
+    sesion = { hid, ts: Date.now() };
+    await kvSet('sesion', sesion);
+    const p = await perfilActual();
+    if (p) subirPerfil(p);
+    aplicarTema(p && p.tema);
+    toast(`Hola, ${nombreCorto(p ? p.nombre : '')} 👋`);
+    irRecorrido();
+  }
+
+  async function cerrarSesion(avisar) {
+    sesion = null;
+    aplicarTema('claro');
+    await kvDel('sesion');
+    if (avisar) toast('Sesión cerrada');
+    irRecorrido();
+  }
+
+  async function subirPerfil(p, soloVisto) {
+    try {
+      const datos = soloVisto ? { visto: { '.sv': 'timestamp' } } : { id: p.id, nombre: p.nombre, color: p.color, foto: p.foto || '', actualizado: { '.sv': 'timestamp' }, visto: { '.sv': 'timestamp' } };
+      await fetch(`${DB_URL}/lockers/perfiles/${p.hid}.json`, { method: 'PATCH', body: JSON.stringify(datos) });
+    } catch (e) {}
+  }
+
+  function abrirEditorPerfil(p) {
+    editandoPerfil = p || null;
+    pfColor = p ? p.color : COLORES[Math.floor(Math.random() * COLORES.length)];
+    pfFoto = p ? (p.foto || '') : '';
+    pfTema = p && p.tema === 'oscuro' ? 'oscuro' : 'claro';
+    $('pf-id').value = p ? p.id : '';
+    $('pf-id').disabled = !!p;
+    $('pf-nombre').value = p ? p.nombre : '';
+    ['pf-clave-actual', 'pf-clave', 'pf-clave2'].forEach((i) => { $(i).value = ''; });
+    $('pf-clave-actual').classList.toggle('hidden', !p);
+    $('pf-tit-clave').textContent = p ? 'Cambiar contraseña (opcional)' : 'Contraseña';
+    $('pf-ayuda-clave').textContent = p ? 'Para cambiarla poné la actual y la nueva. Si no, dejalo vacío.' : 'Solo vos la sabés. Si se te olvida, Ryan te la puede restablecer.';
+    $('pf-clave').placeholder = p ? 'Nueva contraseña' : 'Mínimo 4 caracteres';
+    pintarEditorPerfil();
+    mostrar('perfil');
+    $('cab-tit').textContent = p ? 'Mi perfil' : 'Crear mi perfil';
+    $('cab-sub').textContent = 'Recorrido de Lockers';
+  }
+
+  function pintarEditorPerfil() {
+    const nombre = $('pf-nombre').value;
+    const box = $('pf-foto');
+    box.style.setProperty('--c', pfColor);
+    box.innerHTML = pfFoto ? `<img src="${esc(pfFoto)}" alt="">` : `<span>${esc(iniciales(nombre))}</span>`;
+    $('pf-foto-quitar').classList.toggle('hidden', !pfFoto);
+    document.querySelectorAll('#pf-tema [data-tema]').forEach((b) => b.classList.toggle('on', b.dataset.tema === pfTema));
+    $('pf-paleta').innerHTML = COLORES.map((c) => `<button type="button" data-color="${c}" class="${c === pfColor ? 'on' : ''}" style="--c:${c}" aria-label="Color ${c}"></button>`).join('');
+  }
+
+  async function fotoPerfilDe(file) {
+    let src;
+    try { src = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { src = await cargarImagen(file); }
+    const lado = Math.min(src.width, src.height);
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    c.getContext('2d').drawImage(src, (src.width - lado) / 2, (src.height - lado) / 2, lado, lado, 0, 0, 256, 256);
+    return c.toDataURL('image/jpeg', 0.8);
+  }
+
+  async function guardarPerfil() {
+    const nombre = $('pf-nombre').value.trim().replace(/\s+/g, ' ');
+    if (nombre.length < 3) { toast('Escribí tu nombre'); return; }
+    const l = await perfilesGet();
+    if (!editandoPerfil) {
+      const id = $('pf-id').value.trim().toUpperCase().replace(/\s+/g, '').replace(/^K(\d)/, 'K-$1');
+      if (!/^K-\d{4,8}$/.test(id)) { toast('El ID va así: K-000000'); return; }
+      const hid = await hashId(id);
+      if (!PERMITIDOS[hid]) { toast('Ese ID no está autorizado. Pedile a Ryan que lo agregue.', 4500); return; }
+      if (l.some((p) => p.hid === hid)) { toast('Ya hay un perfil con ese ID en este cel'); return; }
+      const c = $('pf-clave').value;
+      if (c.length < 4) { toast('La contraseña lleva mínimo 4 caracteres'); return; }
+      if (c !== $('pf-clave2').value) { toast('Las contraseñas no coinciden'); return; }
+      const sal = uid();
+      const p = { id, hid, nombre, color: pfColor, foto: pfFoto, tema: pfTema, sal, clave: await hashClave(c, sal), claveTs: Date.now(), creado: Date.now() };
+      l.push(p);
+      await perfilesSet(l);
+      subirPerfil(p);
+      toast('Perfil creado ✔');
+      await iniciarSesion(hid);
+      return;
+    }
+    const x = l.find((p) => p.hid === editandoPerfil.hid);
+    const nueva = $('pf-clave').value;
+    if (nueva || $('pf-clave-actual').value) {
+      if ((await hashClave($('pf-clave-actual').value, x.sal)) !== x.clave) { toast('La contraseña actual no es correcta'); return; }
+      if (nueva.length < 4) { toast('La nueva lleva mínimo 4 caracteres'); return; }
+      if (nueva !== $('pf-clave2').value) { toast('Las contraseñas nuevas no coinciden'); return; }
+      x.sal = uid();
+      x.clave = await hashClave(nueva, x.sal);
+      x.claveTs = Date.now();
+    }
+    Object.assign(x, { nombre, color: pfColor, foto: pfFoto, tema: pfTema });
+    aplicarTema(pfTema);
+    await perfilesSet(l);
+    subirPerfil(x);
+    toast('Perfil guardado ✔');
+    irRecorrido();
+  }
+
   function pintarCabecera() {
     const tag = $('cab-turno');
     if (vista === 'detalle' && detalleId) return;
@@ -397,16 +698,34 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
 
   function mostrar(v) {
     vista = v;
-    ['inicio', 'recorrido', 'terminar', 'buscar', 'historial', 'detalle'].forEach((n) => $('v-' + n).classList.toggle('hidden', n !== v));
-    $('tab-recorrido').classList.toggle('on', ['inicio', 'recorrido', 'terminar'].includes(v));
+    ['entrar', 'perfil', 'inicio', 'recorrido', 'terminar', 'buscar', 'historial', 'detalle'].forEach((n) => $('v-' + n).classList.toggle('hidden', n !== v));
+    $('tab-recorrido').classList.toggle('on', ['entrar', 'perfil', 'inicio', 'recorrido', 'terminar'].includes(v));
+    document.querySelector('nav').classList.toggle('hidden', v === 'entrar' || v === 'perfil');
     $('tab-buscar').classList.toggle('on', v === 'buscar');
     $('tab-historial').classList.toggle('on', v === 'historial' || v === 'detalle');
     pintarCabecera();
     window.scrollTo(0, 0);
   }
 
-  function irRecorrido() {
-    if (!actual) { pintarInicio(); mostrar('inicio'); }
+  async function irRecorrido() {
+    if (sesion && Date.now() - sesion.ts > 14 * 3600000 && !actual) { sesion = null; await kvDel('sesion'); }
+    if (!sesion || !(await perfilActual())) {
+      sesion = null;
+      aplicarTema('claro');
+      await pintarEntrar();
+      mostrar('entrar');
+      $('cab-tit').textContent = 'Recorrido de Lockers';
+      $('cab-sub').textContent = 'Entrá con tu perfil';
+      return;
+    }
+    if (actual && actual.oficialHid && actual.oficialHid !== sesion.hid) {
+      const l = await perfilesGet();
+      const due = l.find((x) => x.hid === actual.oficialHid);
+      toast(`Hay un recorrido en curso de ${due ? nombreCorto(due.nombre) : actual.oficial}. Tiene que entrar para terminarlo.`, 5000);
+      await cerrarSesion(false);
+      return;
+    }
+    if (!actual) { await pintarInicio(); mostrar('inicio'); }
     else { pintarRecorrido(); mostrar('recorrido'); }
   }
 
@@ -415,9 +734,22 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     if (!turnoElegido || !TURNOS.some((t) => t.id === turnoElegido)) turnoElegido = sug.id;
     $('ayuda-turnos').textContent = `Se escoge solo según la hora (${TURNOS.map((t) => `${t.nombre}: ${t.horas}`).join(', ')}). Si hace falta, tocá otro.`;
     $('chips-turno').innerHTML = TURNOS.map((t) => `<button type="button" class="chip chip-turno ${t.id === turnoElegido ? 'on' : ''}" data-turno="${t.id}"><b>${esc(t.nombre)}</b><small>${esc(t.parte || t.horas)}</small></button>`).join('');
-    const nombres = (await kvGet('oficiales')) || [];
-    $('lista-oficiales').innerHTML = nombres.map((n) => `<option value="${esc(n)}">`).join('');
-    if (!$('in-oficial').value) $('in-oficial').value = (await kvGet('ultimoOficial')) || '';
+    const yo = await perfilActual();
+    if (yo) {
+      const mp = $('mi-perfil');
+      mp.style.setProperty('--c', yo.color);
+      mp.innerHTML = `${avatar(yo, 'm')}<div class="dat"><b>${esc(yo.nombre)}</b><small>${esc(yo.id)}</small></div><div class="acc2"><button type="button" class="boton claro peq" id="btn-mi-perfil">Mi perfil</button><button type="button" class="boton claro peq" id="btn-tema" aria-label="Cambiar tema">${yo.tema === 'oscuro' ? '☀️ Claro' : '🌙 Oscuro'}</button><button type="button" class="boton claro peq" id="btn-salir">Salir</button></div>`;
+      $('btn-tema').onclick = async () => {
+        const l = await perfilesGet();
+        const x = l.find((q) => q.hid === yo.hid);
+        x.tema = x.tema === 'oscuro' ? 'claro' : 'oscuro';
+        await perfilesSet(l);
+        aplicarTema(x.tema);
+        pintarInicio();
+      };
+      $('btn-mi-perfil').onclick = async () => abrirEditorPerfil(await perfilActual());
+      $('btn-salir').onclick = () => cerrarSesion(true);
+    }
     const lista = await recTodos();
     const ult = lista[0];
     const box = $('nota-anterior');
@@ -429,14 +761,12 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
   }
 
   async function empezar() {
-    const oficial = $('in-oficial').value.trim().replace(/\s+/g, ' ');
-    if (!oficial) { toast('Escribí el nombre de quien hace el recorrido'); $('in-oficial').focus(); return; }
+    const yo = await perfilActual();
+    if (!yo) { irRecorrido(); return; }
+    const oficial = yo.nombre;
     const tt = turnoPorId(turnoElegido);
-    actual = { id: uid(), oficial, turno: turnoElegido, tn: { nombre: tt.nombre, parte: tt.parte, horas: tt.horas, corto: tt.corto }, fecha: fechaParaTurno(turnoElegido), inicio: Date.now(), items: [], obs: '' };
-    const nombres = ((await kvGet('oficiales')) || []).filter((n) => n.toLowerCase() !== oficial.toLowerCase());
-    nombres.unshift(oficial);
-    await kvSet('oficiales', nombres.slice(0, 30));
-    await kvSet('ultimoOficial', oficial);
+    actual = { id: uid(), oficial, turno: turnoElegido, tn: { nombre: tt.nombre, parte: tt.parte, horas: tt.horas, corto: tt.corto }, fecha: fechaParaTurno(turnoElegido), inicio: Date.now(), items: [], obs: '', oficialId: yo.id, oficialHid: yo.hid, oficialColor: yo.color, oficialFoto: yo.foto || '' };
+
     await guardarActual();
     limpiarFormulario();
     pintarRecorrido();
@@ -483,6 +813,8 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     if (t.length) TURNOS = turnosDe(t);
     CAMPOS = lista(c.campos).filter((x) => x.nombre).map((x) => ({ nombre: String(x.nombre), tipo: ['texto', 'si_no', 'opciones'].includes(x.tipo) ? x.tipo : 'texto', opciones: lista(x.opciones).map(String), obligatorio: !!x.obligatorio })).filter((x) => x.tipo !== 'opciones' || x.opciones.length);
     ANUNCIO = typeof c.anuncio === 'string' ? c.anuncio.trim() : '';
+    if (c.permitidos && typeof c.permitidos === 'object') PERMITIDOS = Object.assign({}, c.permitidos);
+    RESETS = c.reset && typeof c.reset === 'object' ? c.reset : {};
     MS_CLIENT = typeof c.msClientId === 'string' ? c.msClientId.trim() : '';
     MS_TENANT = typeof c.msTenant === 'string' && (['common', 'consumers', 'organizations'].includes(c.msTenant) || /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(c.msTenant)) ? c.msTenant : 'common';
     pintarBotonOD();
@@ -490,6 +822,33 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     if (e.length && nuevo) ESTADOS = e;
     const box = $('anuncio');
     if (ANUNCIO) { box.innerHTML = `<b>📢 Aviso:</b> ${esc(ANUNCIO)}`; box.classList.remove('hidden'); } else box.classList.add('hidden');
+  }
+
+  let versionRemota = null;
+  async function revisarVersion() {
+    try {
+      const r = await fetch(`${DB_URL}/lockers/version.json`, { cache: 'no-store' });
+      const v = r.ok ? await r.json() : null;
+      if (v && Number(v.v) > LK_VERSION) {
+        versionRemota = v;
+        $('version-nota').textContent = v.nota ? ' ' + v.nota : '';
+        $('version-banner').classList.remove('hidden');
+      } else $('version-banner').classList.add('hidden');
+    } catch (e) {}
+    try { fetch(`${DB_URL}/lockers/app.json`, { method: 'PUT', body: JSON.stringify({ v: LK_VERSION, visto: { '.sv': 'timestamp' } }) }); } catch (e) {}
+  }
+  async function actualizarApp() {
+    if (actual && actual.items.length) { toast('Terminá el recorrido primero y después actualizá.', 3500); return; }
+    $('btn-actualizar').disabled = true;
+    try {
+      const r = await fetch(`${DB_URL}/lockers/codigo/actual.json`, { cache: 'no-store' });
+      const c = r.ok ? await r.json() : null;
+      if (!c || !c.codigo || !c.v) throw new Error('vacio');
+      localStorage.setItem('lk_app_cache', JSON.stringify({ v: c.v, codigo: c.codigo, nota: c.nota || '' }));
+      localStorage.removeItem('lk_fallo_v');
+      toast('Actualizando...');
+      setTimeout(() => location.reload(), 400);
+    } catch (e) { toast('No se pudo bajar la versión nueva. Revisá el internet.', 3500); $('btn-actualizar').disabled = false; }
   }
 
   async function cargarConfig() {
@@ -776,17 +1135,16 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     turnoElegido = null;
     if (await odListo()) {
       await encolar(r.id);
-      toast('Recorrido terminado ✔ Subiendo a OneDrive...', 3000);
-      pintarInicio();
-      mostrar('inicio');
+      toast('Recorrido terminado ✔ Subiendo a OneDrive... Se cerró tu sesión.', 3500);
+      sesion = null; await kvDel('sesion');
+      irRecorrido();
       procesarCola(true);
       return;
     }
     instruccionesSubir(r, (ok) => {
-      toast(ok ? 'Recorrido terminado ✔' : 'Recorrido guardado. Falta subirlo: está en Historial.', 3500);
-      pintarInicio();
-      mostrar(ok ? 'inicio' : 'historial');
-      if (!ok) pintarHistorial();
+      toast(ok ? 'Recorrido terminado ✔ Se cerró tu sesión.' : 'Recorrido guardado. Falta subirlo: está en Historial. Se cerró tu sesión.', 4000);
+      sesion = null; kvDel('sesion');
+      if (ok) irRecorrido(); else { mostrar('historial'); pintarHistorial(); }
     });
   }
 
@@ -910,10 +1268,19 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     const t = infoTurno(r);
 
     rect(0, H - 96, W, 96, '0.06 0.09 0.16');
+    if (r.oficialFoto) {
+      try {
+        const fb = await (await fetch(r.oficialFoto)).blob();
+        const im = await jpegParaPDF(fb, 200);
+        const nombre = `Im${imagenes.length + 1}`;
+        imagenes.push({ nombre, ...im });
+        ops.push(`q 68 0 0 68 ${W - M - 68} ${H - 82} cm /${nombre} Do Q`);
+      } catch (e) {}
+    }
     texto('Reporte de recorrido de lockers', M, H - 46, 20, true, '1 1 1');
     texto(`${fechaBonita(r.fecha)}  ·  Turno ${t.nombre} (${t.parte}, ${t.horas})`, M, H - 70, 12, false, '0.8 0.85 0.9');
     y = H - 126;
-    texto(`Oficial: ${r.oficial}`, M, y, 12, true); y -= 18;
+    texto(`Oficial: ${r.oficial}${r.oficialId ? '  ·  ' + r.oficialId : ''}`, M, y, 12, true); y -= 18;
     texto(`Inicio: ${horaDe(r.inicio)}    Fin: ${horaDe(r.fin)}`, M, y, 11, false, '0.3 0.35 0.42'); y -= 18;
     const totFotos = r.items.reduce((a, i) => a + i.fotos.length, 0);
     texto(`Lockers con novedad: ${r.items.length}    Fotos: ${totFotos}    Con pertenencias: ${r.items.filter((i) => i.estados.includes('Abierto con pertenencias')).length}`, M, y, 11, false, '0.3 0.35 0.42');
@@ -1082,9 +1449,17 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
       const items = [];
       g.recs.forEach((rec) => rec.items.forEach((it) => items.push({ rec, it })));
       items.sort((a, b) => Number(a.it.n) - Number(b.it.n));
-      const ofi = g.recs.map((x) => `${x.oficial} (${horaDe(x.inicio)} a ${horaDe(x.fin)})`).join(', ');
+      const ofi = g.recs.map((x) => `${x.oficial}${x.oficialId ? ' (' + x.oficialId + ')' : ''}, ${horaDe(x.inicio)} a ${horaDe(x.fin)}`).join(' / ');
+      const conFoto = g.recs.find((x) => x.oficialFoto);
       const titulo = `TURNO ${g.t.nombre}${g.t.parte ? ' · ' + g.t.parte : ''}${g.t.horas ? ' · ' + g.t.horas : ''}${ofi ? ' · Oficial: ' + ofi : ''}`;
-      filasXml += `<row r="${r}" ht="22" customHeight="1">${celda(titulo, 'A' + r, 6)}${cab.slice(1).map((_, i) => vacia(letraCol(i + 1) + r, 6)).join('')}</row>`;
+      if (conFoto) {
+        try {
+          const fb = await (await fetch(conFoto.oficialFoto)).blob();
+          const im = await jpegParaPDF(fb, 120);
+          imgs.push({ fila: r - 1, col: cab.length - 1, maxW: 40, maxH: 40, ...im });
+        } catch (e) {}
+      }
+      filasXml += `<row r="${r}" ht="${conFoto ? 34 : 22}" customHeight="1">${celda(titulo, 'A' + r, 6)}${cab.slice(1).map((_, i) => vacia(letraCol(i + 1) + r, 6)).join('')}</row>`;
       merges.push(`A${r}:${ultCol}${r}`); r++;
       if (!g.recs.length) { filasXml += `<row r="${r}">${celda('Todavía no se ha hecho el recorrido de este turno.', 'A' + r, 4)}</row>`; r++; continue; }
       if (!items.length) { filasXml += `<row r="${r}">${celda('Sin novedades: no se anotó ningún locker.', 'A' + r, 4)}</row>`; r++; continue; }
@@ -1125,7 +1500,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     let dibujo = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">`;
     let relsDibujo = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`;
     imgs.forEach((im, i) => {
-      const k = Math.min((ANCHO_PX - 8) / im.w, (ALTO_PX - 4) / im.h);
+      const k = Math.min((im.maxW || ANCHO_PX - 8) / im.w, (im.maxH || ALTO_PX - 4) / im.h);
       const cx = Math.round(im.w * k * 9525), cy = Math.round(im.h * k * 9525);
       dibujo += `<xdr:oneCellAnchor><xdr:from><xdr:col>${im.col}</xdr:col><xdr:colOff>38100</xdr:colOff><xdr:row>${im.fila}</xdr:row><xdr:rowOff>38100</xdr:rowOff></xdr:from><xdr:ext cx="${cx}" cy="${cy}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${i + 2}" name="Foto ${i + 1}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId${i + 1}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`;
       relsDibujo += `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/foto${i + 1}.jpeg"/>`;
@@ -1229,11 +1604,26 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     if (ed) { editarLocker(ed.dataset.editar); return; }
     const bo = t.closest('[data-borrar]');
     if (bo) { borrarLocker(bo.dataset.borrar); return; }
+    const ent = t.closest('[data-entrar]');
+    if (ent) { perfilesGet().then((l) => { const p = l.find((x) => x.hid === ent.dataset.entrar); if (p) pedirClave(p); }); return; }
+    const tem = t.closest('[data-tema]');
+    if (tem) { pfTema = tem.dataset.tema; aplicarTema(pfTema); pintarEditorPerfil(); return; }
+    const col = t.closest('[data-color]');
+    if (col) { pfColor = col.dataset.color; pintarEditorPerfil(); return; }
     const rec = t.closest('[data-rec]');
     if (rec) { abrirDetalle(rec.dataset.rec); return; }
   });
 
   $('btn-empezar').onclick = empezar;
+  $('btn-nuevo-perfil').onclick = () => abrirEditorPerfil(null);
+  $('btn-onedrive-entrar').onclick = () => menuOneDrive();
+  $('pf-cancelar').onclick = async () => { const p = await perfilActual(); aplicarTema(p ? p.tema : 'claro'); irRecorrido(); };
+  $('pf-guardar').onclick = guardarPerfil;
+  $('pf-nombre').addEventListener('input', () => { if (!pfFoto) pintarEditorPerfil(); });
+  $('pf-foto-btn').onclick = () => $('pf-foto-input').click();
+  $('pf-foto-quitar').onclick = () => { pfFoto = ''; pintarEditorPerfil(); };
+  $('pf-foto-input').onchange = async (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; try { pfFoto = await fotoPerfilDe(f); pintarEditorPerfil(); } catch (x) { toast('No se pudo usar esa foto'); } };
+  $('btn-actualizar').onclick = actualizarApp;
   $('btn-galeria').onclick = () => $('in-foto-galeria').click();
   $('in-foto').onchange = async (e) => { await agregarFotos(e.target.files); e.target.value = ''; };
   $('in-foto-galeria').onchange = async (e) => { await agregarFotos(e.target.files); e.target.value = ''; };
@@ -1481,6 +1871,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
       db = await abrirDB();
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
       actual = (await kvGet('actual')) || null;
+      sesion = (await kvGet('sesion')) || null;
       const guardados = await kvGet('estados');
       const deAdmin = await kvGet('estadosTs');
       if (deAdmin && Array.isArray(guardados) && guardados.length) ESTADOS = guardados.filter((e) => e && e.n);
@@ -1499,7 +1890,10 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
       await odRegreso();
       pintarBotonOD();
       cargarConfig().then(() => procesarCola());
+      revisarVersion();
+      setInterval(revisarVersion, 60000);
       setInterval(cargarConfig, 3 * 60000);
+      try { localStorage.removeItem('lk_intentando'); } catch (e) {}
       document.addEventListener('visibilitychange', () => { if (!document.hidden) cargarConfig(); });
     }
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
