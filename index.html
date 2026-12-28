@@ -517,10 +517,10 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
 
   async function perfilActual() { if (!sesion) return null; return (await perfilesGet()).find((p) => p.hid === sesion.hid) || null; }
 
-  async function pintarEntrar() {
+  async function pintarEntrar(avisar) {
     const l = await perfilesGet();
     $('lista-perfiles').innerHTML = l.length ? l.map((p) => `<button type="button" class="perfil-btn" data-entrar="${p.hid}" style="--c:${esc(p.color)}">${avatar(p, 'g')}<b>${esc(nombreCorto(p.nombre))}</b><small>${esc(p.id)}</small></button>`).join('') : '<div class="card vacio" style="grid-column:1/-1">Todavía no hay perfiles en este cel. Tocá <b>Crear mi perfil</b>.</div>';
-    if (actual) {
+    if (actual && avisar) {
       const p = l.find((x) => x.hid === actual.oficialHid);
       toast(`Hay un recorrido en curso de ${p ? nombreCorto(p.nombre) : actual.oficial}. Que entre para terminarlo.`, 4500);
     }
@@ -712,7 +712,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     if (!sesion || !(await perfilActual())) {
       sesion = null;
       aplicarTema('claro');
-      await pintarEntrar();
+      await pintarEntrar(true);
       mostrar('entrar');
       $('cab-tit').textContent = 'Recorrido de Lockers';
       $('cab-sub').textContent = 'Entrá con tu perfil';
@@ -851,6 +851,21 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     } catch (e) { toast('No se pudo bajar la versión nueva. Revisá el internet.', 3500); $('btn-actualizar').disabled = false; }
   }
 
+  function escucharTiempoReal() {
+    if (!window.EventSource) return;
+    const oir = (url, accion) => {
+      try {
+        const es = new EventSource(url);
+        let t = null;
+        const avisar = () => { clearTimeout(t); t = setTimeout(accion, 250); };
+        es.addEventListener('put', avisar);
+        es.addEventListener('patch', avisar);
+      } catch (e) {}
+    };
+    oir(CONFIG_URL, () => cargarConfig().then(() => procesarCola()));
+    oir(`${DB_URL}/lockers/version.json`, revisarVersion);
+  }
+
   async function cargarConfig() {
     let c = null;
     try {
@@ -867,6 +882,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
     chipsEstado();
     pintarCampos();
     if (!actual && vista === 'inicio') pintarInicio();
+    if (vista === 'entrar') pintarEntrar();
     pintarCabecera();
   }
 
@@ -1892,6 +1908,7 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
       cargarConfig().then(() => procesarCola());
       revisarVersion();
       setInterval(revisarVersion, 60000);
+      escucharTiempoReal();
       setInterval(cargarConfig, 3 * 60000);
       try { localStorage.removeItem('lk_intentando'); } catch (e) {}
       document.addEventListener('visibilitychange', () => { if (!document.hidden) cargarConfig(); });
