@@ -250,6 +250,21 @@ nav button i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
 html.oscuro .firma b{color:#cbd5e1}
 .ayuda.req{color:#b45309;font-weight:700}
 html.oscuro .ayuda.req{color:#fbbf24}
+.badge{position:absolute;top:-5px;left:50%;margin-left:5px;background:#dc2626;color:#fff;font-size:10px;font-weight:800;border-radius:999px;min-width:17px;height:17px;line-height:17px;padding:0 4px;font-style:normal}
+nav button i{position:relative}
+.pend{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #f1f5f9}
+.pend:last-child{border-bottom:0}
+.pend img{width:46px;height:46px;border-radius:8px;object-fit:cover;flex:none;background:#f1f5f9}
+.pend .sinf{width:46px;height:46px;border-radius:8px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;flex:none;font-size:18px}
+.pend .dt{flex:1;min-width:0}
+.pend .dt b{display:block;font-size:14px}
+.pend .dt small{display:block;font-size:12px;color:#64748b}
+.pend .res{flex:none;padding:8px 12px;border-radius:10px;background:#dcfce7;color:#15803d;font-weight:800;font-size:13px}
+.pend .vz{flex:none;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:#fee2e2;color:#b91c1c}
+.pend .vz.m{background:#fef3c7;color:#b45309}
+html.oscuro .pend{border-color:#1e293b}
+html.oscuro .pend .dt small{color:#94a3b8}
+#res-prev img{width:100%;border-radius:12px;margin:8px 0}
 </style>
 </head>
 <body>
@@ -323,6 +338,7 @@ html.oscuro .ayuda.req{color:#fbbf24}
     </div>
     <button class="boton" id="btn-empezar" type="button">Empezar recorrido</button>
     <button class="boton claro" id="btn-onedrive" type="button">☁️ OneDrive</button>
+    <button class="boton claro hidden" id="btn-recordatorio" type="button">🔔 Activar recordatorio en este cel</button>
   </main>
 
   <main id="v-recorrido" class="hidden">
@@ -390,6 +406,24 @@ html.oscuro .ayuda.req{color:#fbbf24}
     <div class="card"><div id="res-buscar"><div class="vacio">Escribí un número de locker para ver todo lo que se ha anotado de él.</div></div></div>
   </main>
 
+  <main id="v-pendientes" class="hidden">
+    <div class="card">
+      <div class="tit">Pendientes</div>
+      <div class="ayuda" style="margin-top:0">Lockers con problema que todavía no se arreglan. Cuando esté arreglado, tocá Resuelto y tomale foto.</div>
+      <div id="lista-pend"></div>
+    </div>
+    <div class="card">
+      <div class="tit">Resueltos · últimos 7 días</div>
+      <div id="lista-res"></div>
+    </div>
+    <div class="card">
+      <div class="tit">Se repiten · últimos 7 días</div>
+      <div class="ayuda" style="margin-top:0">Lockers que salieron con problema en varios recorridos.</div>
+      <div id="lista-rep"></div>
+    </div>
+    <button class="boton claro" id="btn-semanal" type="button">📊 Reporte semanal en Excel</button>
+  </main>
+
   <main id="v-historial" class="hidden">
     <div class="card">
       <div class="tit">Recorridos anteriores</div>
@@ -410,7 +444,8 @@ html.oscuro .ayuda.req{color:#fbbf24}
 
 <nav><div>
   <button id="tab-recorrido" class="on" type="button"><i>📋</i>Recorrido</button>
-  <button id="tab-buscar" type="button"><i>🔎</i>Buscar locker</button>
+  <button id="tab-buscar" type="button"><i>🔎</i>Buscar</button>
+  <button id="tab-pendientes" type="button"><i>⚠️<b id="badge-pend" class="badge hidden"></b></i>Pendientes</button>
   <button id="tab-historial" type="button"><i>🗂️</i>Historial</button>
 </div></nav>
 
@@ -554,6 +589,14 @@ html.oscuro .ayuda.req{color:#fbbf24}
     const f = new Date(fecha);
     f.setDate(f.getDate() - 1);
     return { id: TURNOS[TURNOS.length - 1].id, fecha: fechaClave(f) };
+  }
+  function turnoYaPaso(fecha, t) {
+    const i = TURNOS.findIndex((x) => x.nombre === t.nombre);
+    if (i < 0) return true;
+    const sig = TURNOS[(i + 1) % TURNOS.length].inicio;
+    const [y, m, d] = fecha.split('-').map(Number);
+    const fin = new Date(y, m - 1, d + (sig > t.inicio ? 0 : 1), sig);
+    return Date.now() >= fin.getTime();
   }
   function fechaParaTurno(id) {
     const s = turnoSegunHora(new Date());
@@ -919,7 +962,8 @@ html.oscuro .ayuda.req{color:#fbbf24}
 
   function mostrar(v) {
     vista = v;
-    ['entrar', 'perfil', 'inicio', 'recorrido', 'terminar', 'buscar', 'historial', 'detalle'].forEach((n) => $('v-' + n).classList.toggle('hidden', n !== v));
+    ['entrar', 'perfil', 'inicio', 'recorrido', 'terminar', 'buscar', 'pendientes', 'historial', 'detalle'].forEach((n) => $('v-' + n).classList.toggle('hidden', n !== v));
+    $('tab-pendientes').classList.toggle('on', v === 'pendientes');
     $('tab-recorrido').classList.toggle('on', ['entrar', 'perfil', 'inicio', 'recorrido', 'terminar'].includes(v));
     document.querySelector('nav').classList.toggle('hidden', v === 'entrar' || v === 'perfil');
     $('tab-buscar').classList.toggle('on', v === 'buscar');
@@ -929,6 +973,7 @@ html.oscuro .ayuda.req{color:#fbbf24}
   }
 
   async function irRecorrido() {
+    pintarBadgePend();
     if (sesion && Date.now() - sesion.ts > 14 * 3600000 && !actual) { sesion = null; await kvDel('sesion'); }
     if (!sesion || !(await perfilActual())) {
       sesion = null;
@@ -993,6 +1038,7 @@ html.oscuro .ayuda.req{color:#fbbf24}
     actual = { id: uid(), oficial, turno: turnoElegido, tn: { nombre: tt.nombre, parte: tt.parte, horas: tt.horas, corto: tt.corto }, fecha: fechaParaTurno(turnoElegido), inicio: Date.now(), items: [], obs: '', oficialId: yo.id, oficialHid: yo.hid, oficialColor: yo.color, oficialFoto: yo.foto || '' };
 
     await guardarActual();
+    marcarTurnoEmpezado(actual);
     limpiarFormulario();
     pintarRecorrido();
     mostrar('recorrido');
@@ -1075,7 +1121,9 @@ html.oscuro .ayuda.req{color:#fbbf24}
     MS_CLIENT = typeof c.msClientId === 'string' ? c.msClientId.trim() : '';
     MS_TENANT = typeof c.msTenant === 'string' && (['common', 'consumers', 'organizations'].includes(c.msTenant) || /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(c.msTenant)) ? c.msTenant : 'common';
     pintarBotonOD();
-    const e = lista(c.estados).filter((x) => x.n).map((x) => ({ c: String(x.c || ''), n: String(x.n), col: Number.isInteger(x.col) ? x.col : null, foto: !!x.foto, nota: !!x.nota, areas: lista(x.areas).map(String) }));
+    const e = lista(c.estados).filter((x) => x.n).map((x) => ({ c: String(x.c || ''), n: String(x.n), col: Number.isInteger(x.col) ? x.col : null, foto: !!x.foto, nota: !!x.nota, areas: lista(x.areas).map(String), prob: typeof x.prob === 'boolean' ? x.prob : !NO_PROBLEMA.includes(String(x.n)) }));
+    RECORDATORIO = { on: !(c.recordatorio && c.recordatorio.on === false), min: Math.max(15, Math.min(480, Number(c.recordatorio && c.recordatorio.min) || 90)) };
+    pintarBotonRecordatorio();
     if (e.length) ESTADOS = e;
     TEXTOS = Object.assign({}, TEXTOS_BASE);
     if (c.textos && typeof c.textos === 'object') Object.keys(TEXTOS_BASE).forEach((k) => { if (typeof c.textos[k] === 'string' && c.textos[k].trim()) TEXTOS[k] = c.textos[k].trim().slice(0, 120); });
@@ -1498,7 +1546,30 @@ html.oscuro .ayuda.req{color:#fbbf24}
     return ok;
   }
 
+  async function guardarSinOneDrive(r, alSeguir) {
+    if (!PUEDE_CARPETA) {
+      await bajarZipDia(r.fecha);
+      r.compartido = Date.now(); await recPut(r);
+      alSeguir(true);
+      return;
+    }
+    $('modal-caja').innerHTML = `<h3>¿Dónde se guarda?</h3>
+      <p>Elegí una carpeta del cel <b>una sola vez</b>. De ahí en adelante cada recorrido se guarda solo, con sus carpetas: fecha → turno → área → estado, el PDF y los Excel.</p>
+      <button type="button" class="boton" id="m-si">📁 Elegir carpeta</button>
+      <button type="button" class="boton claro" id="m-zip">Bajar un ZIP con las carpetas</button>
+      <button type="button" class="boton claro" id="m-no">Ahora no</button>`;
+    $('modal').classList.remove('hidden');
+    $('m-no').onclick = () => { $('modal').classList.add('hidden'); alSeguir(false); };
+    $('m-zip').onclick = async () => { $('modal').classList.add('hidden'); await bajarZipDia(r.fecha); r.compartido = Date.now(); await recPut(r); alSeguir(true); };
+    $('m-si').onclick = async () => {
+      $('modal').classList.add('hidden');
+      const h = await elegirCarpetaLocal();
+      alSeguir(h ? await guardarEnCarpeta(r) : false);
+    };
+  }
+
   function instruccionesSubir(r, alSeguir) {
+    if (!MS_CLIENT) { guardarSinOneDrive(r, alSeguir); return; }
     $('modal-caja').innerHTML = `<h3>Subir a OneDrive</h3>
       <ol class="pasos">
         <li>Ahora se abre el menú de compartir: escogé <b>OneDrive</b>.</li>
@@ -1519,6 +1590,8 @@ html.oscuro .ayuda.req{color:#fbbf24}
     actual.compartido = null;
     const r = JSON.parse(JSON.stringify(actual));
     await recPut(r);
+    marcarTurnoEmpezado(r);
+    try { await anotarPendientes(r); } catch (e) {}
     actual = null;
     await guardarActual();
     turnoElegido = null;
@@ -1601,6 +1674,7 @@ html.oscuro .ayuda.req{color:#fbbf24}
   async function limpiezaFotos() {
     const limite = Date.now() - DIAS_FOTOS * 86400000;
     const enCurso = new Set(actual ? actual.items.flatMap((i) => i.fotos) : []);
+    try { Object.values(await pendientesGet()).forEach((x) => { if (!x.resuelto || Date.now() - x.resuelto.ts < 30 * 86400000) { if (x.fotoAntes) enCurso.add(x.fotoAntes); if (x.resuelto && x.resuelto.foto) enCurso.add(x.resuelto.foto); } }); } catch (e) {}
     await tx('fotos', 'readwrite', (s) => new Promise((res) => {
       const c = s.openCursor();
       c.onsuccess = () => {
@@ -1842,6 +1916,295 @@ html.oscuro .ayuda.req{color:#fbbf24}
     return out;
   }
 
+
+  const ESTILOS_XLSX = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="7"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="15"/><color rgb="FF0F172A"/><name val="Calibri"/></font><font><b/><sz val="13"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFB91C1C"/><name val="Calibri"/></font><font><i/><sz val="11"/><color rgb="FF475569"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF15803D"/><name val="Calibri"/></font></fonts><fills count="7"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0F172A"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF59E0B"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFEE2E2"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF1F5F9"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCFCE7"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFCBD5E1"/></left><right style="thin"><color rgb="FFCBD5E1"/></right><top style="thin"><color rgb="FFCBD5E1"/></top><bottom style="thin"><color rgb="FFCBD5E1"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="11"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="3" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="3" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="4" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="5" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="6" fillId="6" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="4" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  function armarXlsx(hojas, nombreArchivo) {
+    const archivos = [];
+    let over = '';
+    let relsWb = '';
+    let sheets = '';
+    hojas.forEach((h, i) => {
+      const n = i + 1;
+      over += `<Override PartName="/xl/worksheets/sheet${n}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`;
+      relsWb += `<Relationship Id="rId${n}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${n}.xml"/>`;
+      sheets += `<sheet name="${xml(h.nombre)}" sheetId="${n}" r:id="rId${n}"/>`;
+      archivos.push({ nombre: `xl/worksheets/sheet${n}.xml`, datos: utf8(h.xml) });
+      if (h.imgs && h.imgs.length) {
+        over += `<Override PartName="/xl/drawings/drawing${n}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>`;
+        archivos.push({ nombre: `xl/worksheets/_rels/sheet${n}.xml.rels`, datos: utf8(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing${n}.xml"/></Relationships>`) });
+        let dib = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">`;
+        let rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`;
+        h.imgs.forEach((im, j) => {
+          const k = Math.min((im.maxW || 100) / im.w, (im.maxH || 92) / im.h);
+          const cx = Math.round(im.w * k * 9525), cy = Math.round(im.h * k * 9525);
+          dib += `<xdr:oneCellAnchor><xdr:from><xdr:col>${im.col}</xdr:col><xdr:colOff>38100</xdr:colOff><xdr:row>${im.fila}</xdr:row><xdr:rowOff>38100</xdr:rowOff></xdr:from><xdr:ext cx="${cx}" cy="${cy}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${j + 2}" name="Foto ${j + 1}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId${j + 1}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`;
+          rels += `<Relationship Id="rId${j + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/h${n}foto${j + 1}.jpeg"/>`;
+          archivos.push({ nombre: `xl/media/h${n}foto${j + 1}.jpeg`, datos: im.datos });
+        });
+        archivos.push({ nombre: `xl/drawings/drawing${n}.xml`, datos: utf8(dib + '</xdr:wsDr>') });
+        archivos.push({ nombre: `xl/drawings/_rels/drawing${n}.xml.rels`, datos: utf8(rels + '</Relationships>') });
+      }
+    });
+    relsWb += `<Relationship Id="rId${hojas.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>`;
+    archivos.unshift(
+      { nombre: '[Content_Types].xml', datos: utf8(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${over}</Types>`) },
+      { nombre: '_rels/.rels', datos: utf8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>') },
+      { nombre: 'xl/workbook.xml', datos: utf8(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets}</sheets></workbook>`) },
+      { nombre: 'xl/_rels/workbook.xml.rels', datos: utf8(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${relsWb}</Relationships>`) },
+      { nombre: 'xl/styles.xml', datos: utf8(ESTILOS_XLSX) }
+    );
+    return new File([crearZip(archivos)], nombreArchivo, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+  function hojaXml(anchos, filas, merges, conDibujo) {
+    const cel = (v, ref, s) => v === null || v === undefined || v === '' ? `<c r="${ref}" s="${s}"/>` : (typeof v === 'number' ? `<c r="${ref}" s="${s}"><v>${v}</v></c>` : `<c r="${ref}" t="inlineStr" s="${s}"><is><t xml:space="preserve">${xml(v)}</t></is></c>`);
+    const rows = filas.map((f, i) => `<row r="${i + 1}"${f.ht ? ` ht="${f.ht}" customHeight="1"` : ''}>${(f.c || []).map((x, j) => x ? cel(x.v, letraCol(j) + (i + 1), x.s == null ? 2 : x.s) : '').join('')}</row>`).join('');
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><cols>${anchos.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows}</sheetData>${merges && merges.length ? `<mergeCells count="${merges.length}">${merges.map((m) => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : ''}${conDibujo ? '<drawing r:id="rId1"/>' : ''}</worksheet>`;
+  }
+
+  const NO_PROBLEMA = ['Con marchamo', 'Vacío'];
+  function esProblema(n) { const e = ESTADOS.find((x) => x.n === n); return e ? e.prob !== false : !NO_PROBLEMA.includes(n); }
+  function sumarDias(clave, n) { const [y, m, d] = clave.split('-').map(Number); return fechaClave(new Date(y, m - 1, d + n)); }
+  function lunesDe(clave) { const [y, m, d] = clave.split('-').map(Number); const f = new Date(y, m - 1, d); return sumarDias(clave, -((f.getDay() + 6) % 7)); }
+  function fechaCorta(clave) { const [y, m, d] = clave.split('-').map(Number); return `${DIAS[new Date(y, m - 1, d).getDay()].slice(0, 3)} ${d}/${m}`; }
+  function hace(ts) {
+    const d = Math.floor((Date.now() - ts) / 86400000);
+    if (d <= 0) { const h = Math.floor((Date.now() - ts) / 3600000); return h <= 0 ? 'hace un rato' : `hace ${h} h`; }
+    return d === 1 ? 'hace 1 día' : `hace ${d} días`;
+  }
+  async function pendientesGet() { return (await kvGet('pendientes')) || {}; }
+  async function anotarPendientes(r) {
+    const p = await pendientesGet();
+    r.items.forEach((it) => {
+      const pe = it.estados.filter(esProblema);
+      if (!pe.length) return;
+      const area = itemArea(it);
+      const k = area + '|' + it.n;
+      const x = p[k];
+      if (x && !x.resuelto) {
+        x.estados = Array.from(new Set([...x.estados, ...pe]));
+        x.visto = it.ts || Date.now();
+        x.veces = (x.veces || 1) + 1;
+        if (!x.fotoAntes && it.fotos[0]) x.fotoAntes = it.fotos[0];
+      } else {
+        p[k] = { k, area, n: it.n, estados: pe, desde: it.ts || Date.now(), fecha: r.fecha, turno: infoTurno(r).nombre, fotoAntes: it.fotos[0] || null, visto: it.ts || Date.now(), veces: 1, resuelto: null };
+      }
+    });
+    Object.keys(p).forEach((k) => { if (p[k].resuelto && Date.now() - p[k].resuelto.ts > 60 * 86400000) delete p[k]; });
+    await kvSet('pendientes', p);
+    pintarBadgePend();
+  }
+  async function pintarBadgePend() {
+    try {
+      const n = Object.values(await pendientesGet()).filter((x) => !x.resuelto).length;
+      $('badge-pend').textContent = n > 99 ? '99+' : String(n);
+      $('badge-pend').classList.toggle('hidden', !n);
+    } catch (e) {}
+  }
+  function repetidos(recs) {
+    const m = new Map();
+    recs.forEach((r) => r.items.forEach((it) => {
+      const pe = it.estados.filter(esProblema);
+      if (!pe.length) return;
+      const area = itemArea(it);
+      const k = area + '|' + it.n;
+      const x = m.get(k) || { area, n: it.n, veces: 0, recs: new Set(), estados: new Set(), ultimo: 0 };
+      if (!x.recs.has(r.id)) { x.recs.add(r.id); x.veces++; }
+      pe.forEach((e) => x.estados.add(e));
+      x.ultimo = Math.max(x.ultimo, it.ts || r.fin || 0);
+      m.set(k, x);
+    }));
+    return Array.from(m.values()).filter((x) => x.veces >= 2).sort((a, b) => b.veces - a.veces || String(a.n).localeCompare(String(b.n), 'es', { numeric: true }));
+  }
+  function nombreAreaId(id) { const a = areaPorId(id); return a ? a.nombre : id; }
+  async function miniDe(fid) { if (!fid) return '<span class="sinf">📷</span>'; const f = await fotoGet(fid); return f ? `<img src="${f.blob ? urlDe(f.id, f.blob) : f.thumb}" data-ver="${f.id}" alt="">` : '<span class="sinf">📷</span>'; }
+  async function pintarPendientes() {
+    const p = Object.values(await pendientesGet());
+    const pend = p.filter((x) => !x.resuelto).sort((a, b) => a.desde - b.desde);
+    const res = p.filter((x) => x.resuelto && Date.now() - x.resuelto.ts < 7 * 86400000).sort((a, b) => b.resuelto.ts - a.resuelto.ts);
+    const filasP = [];
+    for (const x of pend) filasP.push(`<div class="pend">${await miniDe(x.fotoAntes)}<div class="dt"><b>Locker ${esc(x.n)} · ${esc(nombreAreaId(x.area))}</b><small>${esc(x.estados.map((e) => codigoDe(e) || e).join(', '))} · pendiente ${hace(x.desde)} · desde turno ${esc(x.turno)}${x.veces > 1 ? ` · visto ${x.veces} veces` : ''}</small></div><button type="button" class="res" data-resolver="${esc(x.k)}">Resuelto</button></div>`);
+    $('lista-pend').innerHTML = filasP.join('') || '<div class="vacio">No hay pendientes 🎉</div>';
+    const filasR = [];
+    for (const x of res) filasR.push(`<div class="pend">${await miniDe(x.resuelto.foto)}<div class="dt"><b>Locker ${esc(x.n)} · ${esc(nombreAreaId(x.area))}</b><small>Resuelto ${hace(x.resuelto.ts)} · turno ${esc(x.resuelto.turno)}${x.resuelto.nota ? ' · ' + esc(x.resuelto.nota) : ''}</small></div></div>`);
+    $('lista-res').innerHTML = filasR.join('') || '<div class="vacio">Ninguno todavía.</div>';
+    const desde = sumarDias(fechaClave(new Date()), -6);
+    const rep = repetidos((await recTodos()).filter((r) => r.fecha >= desde));
+    $('lista-rep').innerHTML = rep.length ? rep.map((x) => `<div class="pend"><div class="dt"><b>Locker ${esc(x.n)} · ${esc(nombreAreaId(x.area))}</b><small>${esc(Array.from(x.estados).map((e) => codigoDe(e) || e).join(', '))}</small></div><span class="vz ${x.veces < 4 ? 'm' : ''}">${x.veces} veces</span></div>`).join('') : '<div class="vacio">Ninguno se repite.</div>';
+    pintarBadgePend();
+  }
+  async function resolverPendiente(k) {
+    const p = await pendientesGet();
+    const x = p[k];
+    if (!x || x.resuelto) return;
+    let foto = null;
+    $('modal-caja').innerHTML = `<h3>Locker ${esc(x.n)} resuelto</h3><p>Tomale una foto a cómo quedó.</p>
+      <label class="boton claro" for="res-foto" style="display:flex;align-items:center;justify-content:center">📷 Tomar foto</label>
+      <input type="file" id="res-foto" accept="image/*" capture="environment" class="hidden">
+      <div id="res-prev"></div>
+      <textarea class="campo" id="res-nota" rows="2" maxlength="200" placeholder="Nota (opcional): qué se hizo"></textarea>
+      <button type="button" class="boton" id="m-si">Marcar resuelto</button>
+      <button type="button" class="boton claro" id="m-no">Cancelar</button>`;
+    $('modal').classList.remove('hidden');
+    $('m-no').onclick = () => $('modal').classList.add('hidden');
+    $('res-foto').onchange = async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      try { foto = await procesarFoto(f); $('res-prev').innerHTML = `<img src="${foto.thumb}" alt="">`; } catch (er) { toast('No se pudo leer la foto'); }
+    };
+    $('m-si').onclick = async () => {
+      if (!foto) { toast('Falta la foto de cómo quedó'); return; }
+      $('m-si').disabled = true;
+      try {
+        const t = turnoPorId(turnoSegunHora(new Date()).id);
+        const d = new Date();
+        const c = document.createElement('canvas');
+        c.width = foto.lienzo.width; c.height = foto.lienzo.height;
+        c.getContext('2d').drawImage(foto.lienzo, 0, 0);
+        sellar(c, `${x.area !== areaPrincipalId() ? nombreAreaId(x.area) + ' · ' : ''}Locker ${x.n} · Resuelto ${dos(d.getDate())}/${dos(d.getMonth() + 1)}/${d.getFullYear()} ${dos(d.getHours())}:${dos(d.getMinutes())} · Turno ${t.corto}`);
+        const blob = await canvasABlob(c, 0.85);
+        await fotoPut({ id: foto.id, recId: 'pend', ts: Date.now(), blob, thumb: foto.thumb });
+        const p2 = await pendientesGet();
+        if (p2[k]) { p2[k].resuelto = { ts: Date.now(), turno: t.nombre, foto: foto.id, nota: $('res-nota').value.trim().slice(0, 200) }; await kvSet('pendientes', p2); }
+        $('modal').classList.add('hidden');
+        toast(`Locker ${x.n} marcado como resuelto ✔`);
+        pintarPendientes();
+      } catch (er) { toast('No se pudo guardar'); $('m-si').disabled = false; }
+    };
+  }
+
+  async function crearExcelSemana(lunes) {
+    const dias = Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i));
+    const recs = (await recTodos()).filter((r) => dias.includes(r.fecha));
+    const T = TURNOS;
+    const titulo = `Reporte semanal de lockers · ${fechaBonita(dias[0])} al ${fechaBonita(dias[6])}`;
+    const h1 = [{ ht: 24, c: [{ v: titulo, s: 3 }] }, {}, { ht: 20, c: [{ v: 'Día', s: 1 }, ...T.map((t) => ({ v: 'Turno ' + t.nombre, s: 1 })), { v: 'Lockers anotados', s: 1 }, { v: 'Con problema', s: 1 }] }];
+    let hechos = 0, faltaron = 0;
+    dias.forEach((d) => {
+      const rd = recs.filter((r) => r.fecha === d);
+      const celdasT = T.map((t) => {
+        if (rd.some((r) => infoTurno(r).nombre === t.nombre)) { hechos++; return { v: 'Hecho', s: 9 }; }
+        if (turnoYaPaso(d, t)) { faltaron++; return { v: 'NO SE HIZO', s: 10 }; }
+        return { v: 'Pendiente', s: 8 };
+      });
+      const items = rd.flatMap((r) => r.items);
+      h1.push({ ht: 20, c: [{ v: fechaBonita(d), s: 2 }, ...celdasT, { v: items.length, s: 5 }, { v: items.filter((it) => it.estados.some(esProblema)).length, s: 5 }] });
+    });
+    h1.push({});
+    h1.push({ c: [{ v: `Turnos hechos: ${hechos}`, s: 9 }] });
+    h1.push({ c: [{ v: `Turnos que no se hicieron: ${faltaron}`, s: faltaron ? 10 : 9 }] });
+    const ancho1 = [30, ...T.map(() => 13), 16, 14];
+    const hoja1 = hojaXml(ancho1, h1, [`A1:${letraCol(ancho1.length - 1)}1`]);
+
+    const areas = AREAS.map((a) => a.id);
+    const nombresEst = ESTADOS.map((e) => e.n);
+    recs.forEach((r) => r.items.forEach((it) => it.estados.forEach((e) => { if (!nombresEst.includes(e)) nombresEst.push(e); })));
+    const h2 = [{ ht: 24, c: [{ v: 'Estados de la semana', s: 3 }] }, {}, { ht: 20, c: [{ v: 'Estado', s: 1 }, { v: 'Código', s: 1 }, ...areas.map((a) => ({ v: nombreAreaId(a), s: 1 })), { v: 'Total', s: 1 }] }];
+    nombresEst.forEach((e) => {
+      const cuenta = areas.map((a) => recs.reduce((n, r) => n + r.items.filter((it) => itemArea(it) === a && it.estados.includes(e)).length, 0));
+      const tot = cuenta.reduce((a, b) => a + b, 0);
+      h2.push({ c: [{ v: e, s: 2 }, { v: codigoDe(e) || '', s: 5 }, ...cuenta.map((n) => ({ v: n, s: 5 })), { v: tot, s: 5 }] });
+    });
+    const ancho2 = [28, 9, ...areas.map(() => 20), 9];
+    const hoja2 = hojaXml(ancho2, h2, ['A1:' + letraCol(ancho2.length - 1) + '1']);
+
+    const rep = repetidos(recs);
+    const h3 = [{ ht: 24, c: [{ v: 'Lockers que se repiten en la semana', s: 3 }] }, {}, { ht: 20, c: [{ v: 'Locker', s: 1 }, { v: 'Área', s: 1 }, { v: 'Veces', s: 1 }, { v: 'Estados', s: 1 }, { v: 'Última vez', s: 1 }] }];
+    rep.forEach((x) => h3.push({ c: [{ v: String(x.n), s: 5 }, { v: nombreAreaId(x.area), s: 2 }, { v: x.veces, s: x.veces >= 4 ? 10 : 5 }, { v: Array.from(x.estados).map((e) => codigoDe(e) || e).join(', '), s: 2 }, { v: x.ultimo ? fechaCorta(fechaClave(new Date(x.ultimo))) + ' ' + horaDe(x.ultimo) : '', s: 2 }] }));
+    if (!rep.length) h3.push({ c: [{ v: 'Ningún locker se repitió esta semana', s: 8 }] });
+    const hoja3 = hojaXml([10, 22, 9, 30, 16], h3, ['A1:E1']);
+
+    const finSemana = new Date(...sumarDias(dias[6], 1).split('-').map((v, i) => i === 1 ? Number(v) - 1 : Number(v))).getTime();
+    const inicioSemana = new Date(...dias[0].split('-').map((v, i) => i === 1 ? Number(v) - 1 : Number(v))).getTime();
+    const pend = Object.values(await pendientesGet()).filter((x) => x.desde < finSemana && (!x.resuelto || x.resuelto.ts >= inicioSemana)).sort((a, b) => (a.resuelto ? 1 : 0) - (b.resuelto ? 1 : 0) || a.desde - b.desde);
+    const h4 = [{ ht: 24, c: [{ v: 'Pendientes y resueltos', s: 3 }] }, {}, { ht: 20, c: ['Locker', 'Área', 'Estado', 'Desde', 'Días', 'Situación', 'Resuelto', 'Nota', 'Foto antes', 'Foto después'].map((v) => ({ v, s: 1 })) }];
+    const imgs = [];
+    for (const x of pend) {
+      const fila = h4.length;
+      const fin = x.resuelto ? x.resuelto.ts : Date.now();
+      h4.push({ ht: 78, c: [{ v: String(x.n), s: 5 }, { v: nombreAreaId(x.area), s: 2 }, { v: x.estados.map((e) => codigoDe(e) || e).join(', '), s: 5 }, { v: fechaCorta(fechaClave(new Date(x.desde))) + ' · T' + x.turno, s: 2 }, { v: Math.max(0, Math.floor((fin - x.desde) / 86400000)), s: 5 }, x.resuelto ? { v: 'Resuelto', s: 9 } : { v: 'PENDIENTE', s: 10 }, { v: x.resuelto ? fechaCorta(fechaClave(new Date(x.resuelto.ts))) + ' · T' + x.resuelto.turno : '', s: 2 }, { v: x.resuelto ? x.resuelto.nota || '' : '', s: 2 }, { v: '', s: 2 }, { v: '', s: 2 }] });
+      for (const [fid, col] of [[x.fotoAntes, 8], [x.resuelto && x.resuelto.foto, 9]]) {
+        if (!fid) continue;
+        const f = await fotoGet(fid);
+        const im = f && f.blob ? await bytesFotoExcel(f) : null;
+        if (im) imgs.push({ fila, col, maxW: 100, maxH: 92, ...im });
+      }
+    }
+    if (!pend.length) h4.push({ c: [{ v: 'No hubo pendientes esta semana', s: 8 }] });
+    const hoja4 = hojaXml([10, 20, 14, 14, 7, 12, 14, 30, 15.5, 15.5], h4, ['A1:J1'], imgs.length > 0);
+
+    return armarXlsx([
+      { nombre: 'Turnos', xml: hoja1 },
+      { nombre: 'Estados', xml: hoja2 },
+      { nombre: 'Se repiten', xml: hoja3 },
+      { nombre: 'Pendientes', xml: hoja4, imgs }
+    ], `Semana ${fechaArchivo(dias[0])} al ${fechaArchivo(dias[6])}.xlsx`);
+  }
+  async function subirSemanalSiToca(carpeta, subirArchivo) {
+    const hoy = fechaClave(new Date());
+    const lunesPasado = sumarDias(lunesDe(hoy), -7);
+    if ((await kvGet('semanalHecho')) === lunesPasado) return;
+    const hay = (await recTodos()).some((r) => r.fecha >= lunesPasado && r.fecha < lunesDe(hoy));
+    if (hay) {
+      const f = await crearExcelSemana(lunesPasado);
+      await subirArchivo(carpeta, ['Reportes semanales', f.name], f, f.type);
+    }
+    await kvSet('semanalHecho', lunesPasado);
+  }
+  function elegirSemana() {
+    const hoy = fechaClave(new Date());
+    const esta = lunesDe(hoy), pasada = sumarDias(esta, -7);
+    $('modal-caja').innerHTML = `<h3>Reporte semanal</h3><p>Se guarda solo cada lunes con la semana anterior. Aquí lo podés sacar cuando querás.</p>
+      <button type="button" class="boton" id="sem-esta">Esta semana (${fechaCorta(esta)} a hoy)</button>
+      <button type="button" class="boton claro" id="sem-pasada">Semana pasada (${fechaCorta(pasada)} a ${fechaCorta(sumarDias(pasada, 6))})</button>
+      <button type="button" class="boton claro" id="m-no">Cerrar</button>`;
+    $('modal').classList.remove('hidden');
+    $('m-no').onclick = () => $('modal').classList.add('hidden');
+    const sacar = async (l) => {
+      $('modal').classList.add('hidden');
+      toast('Armando el reporte semanal...', 2500);
+      try {
+        const f = await crearExcelSemana(l);
+        if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: f.name }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+        descargar(f);
+      } catch (e) { toast('No se pudo armar el reporte', 3500); }
+    };
+    $('sem-esta').onclick = () => sacar(esta);
+    $('sem-pasada').onclick = () => sacar(pasada);
+  }
+
+  const VAPID_PUB = 'BKLrHIz9C8YbAP4EaoTYE9KpI2ygtWFWMDzMeTiusp30bBh2G8OsNrE_L_IMGVLQ_8U68n0J_7mjj5vtyxw_uS4';
+  let RECORDATORIO = { on: true, min: 90 };
+  function marcarTurnoEmpezado(r) {
+    try { fetch(`${DB_URL}/lockers/hechos/${r.fecha}/${encodeURIComponent(infoTurno(r).nombre.replace(/[.#$\[\]\/]/g, ''))}.json`, { method: 'PUT', body: JSON.stringify({ '.sv': 'timestamp' }) }).catch(() => {}); } catch (e) {}
+  }
+  function b64aBytes(b) { const s = atob(b.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((b.length + 3) % 4)); return Uint8Array.from(s, (c) => c.charCodeAt(0)); }
+  async function pintarBotonRecordatorio() {
+    const b = $('btn-recordatorio');
+    if (!b) return;
+    const puede = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+    if (!puede || !RECORDATORIO.on) { b.classList.add('hidden'); return; }
+    b.classList.remove('hidden');
+    const ok = Notification.permission === 'granted' && await kvGet('pushOk').catch(() => false);
+    const h = RECORDATORIO.min % 60 ? `${Math.floor(RECORDATORIO.min / 60) ? Math.floor(RECORDATORIO.min / 60) + ' h ' : ''}${RECORDATORIO.min % 60} min` : `${RECORDATORIO.min / 60} h`;
+    b.textContent = ok ? `🔔 Recordatorio activo: avisa si a las ${h} no hay recorrido` : '🔔 Activar recordatorio en este cel';
+  }
+  async function activarRecordatorio() {
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') { toast('Hay que darle permiso de notificaciones a la app', 4000); return; }
+      const reg = await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64aBytes(VAPID_PUB) });
+      const j = sub.toJSON();
+      const r = await fetch(`${DB_URL}/lockers/push/${idAparato()}.json`, { method: 'PUT', body: JSON.stringify({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, nombre: nombreAparato().slice(0, 60), ts: { '.sv': 'timestamp' } }) });
+      if (!r.ok) throw new Error('Firebase ' + r.status);
+      await kvSet('pushOk', true);
+      reg.showNotification('Control de Casilleros', { body: 'Listo: así te va a llegar el recordatorio.', icon: 'icono-192.png', badge: 'icono-192.png', vibrate: [200, 100, 200], tag: 'prueba' });
+      toast('🔔 Recordatorio activado en este cel ✔', 3500);
+      pintarBotonRecordatorio();
+    } catch (e) { toast('No se pudo activar (' + String(e.message).slice(0, 60) + ')', 5000); }
+  }
+
   async function crearExcelDia(fecha, areaId) {
     areaId = areaId || areaPrincipalId();
     const arObj = areaPorId(areaId);
@@ -1851,7 +2214,7 @@ html.oscuro .ayuda.req{color:#fbbf24}
     recs.forEach((r) => r.items.forEach((it) => (it.extra || []).forEach((x) => { if (!camposNombres.includes(x.n)) camposNombres.push(x.n); })));
     let maxFotos = 1;
     recs.forEach((r) => r.items.forEach((it) => { maxFotos = Math.max(maxFotos, Math.min(4, it.fotos.length)); }));
-    const cab = ['Hora', 'Locker', 'Estado', ...camposNombres, 'Nota', ...Array.from({ length: maxFotos }, (_, i) => maxFotos > 1 ? `Foto ${i + 1}` : 'Foto')];
+    const cab = ['Turno', 'Hora', 'Locker', 'Estado', ...camposNombres, 'Nota', ...Array.from({ length: maxFotos }, (_, i) => maxFotos > 1 ? `Foto ${i + 1}` : 'Foto')];
     const colFoto0 = cab.length - maxFotos;
     const ultCol = letraCol(cab.length - 1);
     const ALTO_PX = 96, ANCHO_PX = 108;
@@ -1865,26 +2228,27 @@ html.oscuro .ayuda.req{color:#fbbf24}
     filasXml += `<row r="${r}" ht="24" customHeight="1">${celda(`Reporte de lockers ${areaNom} · ${fechaBonita(fecha)}`, 'A' + r, 3)}</row>`; r++;
     const grupos = TURNOS.map((t) => ({ t, recs: recs.filter((x) => infoTurno(x).nombre === t.nombre) }));
     recs.filter((x) => !TURNOS.some((t) => t.nombre === infoTurno(x).nombre)).forEach((x) => grupos.push({ t: infoTurno(x), recs: [x] }));
+    r++;
+    filasXml += `<row r="${r}" ht="20" customHeight="1">${cab.map((c, i) => celda(c, letraCol(i) + r, 1)).join('')}</row>`; r++;
     for (const g of grupos) {
-      r++;
       const items = [];
       g.recs.forEach((rec) => rec.items.forEach((it) => items.push({ rec, it })));
-      items.sort((a, b) => Number(a.it.n) - Number(b.it.n));
-      const ofi = g.recs.map((x) => `${x.oficial}${x.oficialId ? ' (' + x.oficialId + ')' : ''}, ${horaDe(x.inicio)} a ${horaDe(x.fin)}`).join(' / ');
-
-      const titulo = `TURNO ${g.t.nombre}${g.t.parte ? ' · ' + g.t.parte : ''}${g.t.horas ? ' · ' + g.t.horas : ''}${ofi ? ' · Oficial: ' + ofi : ''}`;
-      filasXml += `<row r="${r}" ht="22" customHeight="1">${celda(titulo, 'A' + r, 6)}${cab.slice(1).map((_, i) => vacia(letraCol(i + 1) + r, 6)).join('')}</row>`;
-      merges.push(`A${r}:${ultCol}${r}`); r++;
-      if (!g.recs.length) { filasXml += `<row r="${r}">${celda('Todavía no se ha hecho el recorrido de este turno.', 'A' + r, 4)}</row>`; r++; continue; }
-      if (!items.length) { filasXml += `<row r="${r}">${celda('Sin novedades: no se anotó ningún locker.', 'A' + r, 4)}</row>`; r++; continue; }
-      filasXml += `<row r="${r}" ht="20" customHeight="1">${cab.map((c, i) => celda(c, letraCol(i) + r, 1)).join('')}</row>`; r++;
+      items.sort((a, b) => Number(a.it.n) - Number(b.it.n) || String(a.it.n).localeCompare(String(b.it.n)));
+      if (!items.length) {
+        const falto = !g.recs.length && turnoYaPaso(fecha, g.t);
+        const txt = g.recs.length ? 'Sin novedades: se hizo el recorrido y no se anotó ningún locker' : (falto ? 'SIN RECORRIDO: no se hizo el recorrido de este turno' : 'Pendiente: este turno todavía no ha terminado');
+        const est = falto ? 7 : 8;
+        filasXml += `<row r="${r}" ht="22" customHeight="1">${celda(g.t.nombre, 'A' + r, 5)}${celda(txt, 'B' + r, est)}${cab.slice(2).map((_, i) => vacia(letraCol(i + 2) + r, est)).join('')}</row>`;
+        merges.push(`B${r}:${ultCol}${r}`); r++;
+        continue;
+      }
       for (const { it } of items) {
         totalLockers++;
-        const fila = [horaDe(it.ts), it.n, it.estados.map((e) => codigoDe(e) || e).join(', ')];
+        const fila = [g.t.nombre, horaDe(it.ts), it.n, it.estados.map((e) => codigoDe(e) || e).join(', ')];
         camposNombres.forEach((n) => { const x = (it.extra || []).find((e) => e.n === n); fila.push(x ? x.v : ''); });
         fila.push(it.nota || '');
         for (let i = 0; i < maxFotos; i++) fila.push(it.fotos[i] ? '' : (i === 0 ? 'Sin foto' : ''));
-        filasXml += `<row r="${r}" ht="${Math.round(ALTO_PX * 0.75 + 6)}" customHeight="1">${fila.map((v, i) => celda(v, letraCol(i) + r, i === 1 || i === 2 ? 5 : 2)).join('')}</row>`;
+        filasXml += `<row r="${r}" ht="${Math.round(ALTO_PX * 0.75 + 6)}" customHeight="1">${fila.map((v, i) => celda(v, letraCol(i) + r, i <= 3 && i !== 1 ? 5 : 2)).join('')}</row>`;
         for (let i = 0; i < Math.min(maxFotos, it.fotos.length); i++) {
           const f = await fotoGet(it.fotos[i]);
           const im = f ? await bytesFotoExcel(f) : null;
@@ -1896,18 +2260,26 @@ html.oscuro .ayuda.req{color:#fbbf24}
     const filas = { length: totalLockers };
     let hoja1 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><cols>`;
     cab.forEach((c, i) => {
-      const w = i >= colFoto0 ? 15.5 : ({ Hora: 8, Locker: 10, Estado: 16, Nota: 40 }[c] || 18);
+      const w = i >= colFoto0 ? 15.5 : ({ Turno: 8, Hora: 8, Locker: 10, Estado: 16, Nota: 40 }[c] || 18);
       hoja1 += `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`;
     });
     hoja1 += `</cols><sheetData>${filasXml}</sheetData><mergeCells count="${merges.length}">${merges.map((m) => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>`;
     hoja1 += `<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/>${imgs.length ? '<drawing r:id="rId1"/>' : ''}</worksheet>`;
 
-    const cab2 = ['Turno', 'Parte del día', 'Oficial', 'Inicio', 'Fin', 'Lockers', 'Fotos', 'Observaciones para el siguiente turno'];
-    let hoja2 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols>${[9, 14, 20, 8, 8, 9, 8, 60].map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData><row r="1">${cab2.map((c, i) => celda(c, letraCol(i) + 1, 1)).join('')}</row>`;
-    recs.forEach((r, k) => {
-      const t = infoTurno(r);
-      const v = [t.nombre, t.parte || '', r.oficial, horaDe(r.inicio), horaDe(r.fin), String(r.items.length), String(r.items.reduce((a, i) => a + i.fotos.length, 0)), r.obs || ''];
-      hoja2 += `<row r="${k + 2}">${v.map((x, i) => celda(x, letraCol(i) + (k + 2), 2)).join('')}</row>`;
+    const cab2 = ['Turno', 'Parte del día', 'Recorrido', 'Inicio', 'Fin', 'Lockers', 'Fotos', 'Observaciones para el siguiente turno'];
+    let hoja2 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols>${[9, 14, 16, 8, 8, 9, 8, 60].map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData><row r="1">${cab2.map((c, i) => celda(c, letraCol(i) + 1, 1)).join('')}</row>`;
+    let k2 = 2;
+    grupos.forEach((g) => {
+      if (!g.recs.length) {
+        const falto = turnoYaPaso(fecha, g.t);
+        const v = [g.t.nombre, g.t.parte || '', falto ? 'NO SE HIZO' : 'Pendiente', '', '', '', '', ''];
+        hoja2 += `<row r="${k2}">${v.map((x, i) => celda(x, letraCol(i) + k2, falto ? 7 : 8)).join('')}</row>`; k2++;
+        return;
+      }
+      g.recs.forEach((r) => {
+        const v = [g.t.nombre, g.t.parte || '', 'Hecho', horaDe(r.inicio), horaDe(r.fin), String(r.items.length), String(r.items.reduce((a, i) => a + i.fotos.length, 0)), r.obs || ''];
+        hoja2 += `<row r="${k2}">${v.map((x, i) => celda(x, letraCol(i) + k2, 2)).join('')}</row>`; k2++;
+      });
     });
     hoja2 += `</sheetData></worksheet>`;
 
@@ -1922,7 +2294,7 @@ html.oscuro .ayuda.req{color:#fbbf24}
     dibujo += `</xdr:wsDr>`;
     relsDibujo += `</Relationships>`;
 
-    const estilos = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="15"/><color rgb="FF0F172A"/><name val="Calibri"/></font><font><b/><sz val="13"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0F172A"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF59E0B"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFCBD5E1"/></left><right style="thin"><color rgb="FFCBD5E1"/></right><top style="thin"><color rgb="FFCBD5E1"/></top><bottom style="thin"><color rgb="FFCBD5E1"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="3" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="3" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+    const estilos = ESTILOS_XLSX;
     const tipos = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${imgs.length ? '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>' : ''}</Types>`;
     const archivos = [
       { nombre: '[Content_Types].xml', datos: utf8(tipos) },
@@ -2075,6 +2447,14 @@ html.oscuro .ayuda.req{color:#fbbf24}
   $('tab-recorrido').onclick = irRecorrido;
   $('tab-buscar').onclick = () => { mostrar('buscar'); buscar(); };
   $('tab-historial').onclick = async () => { await pintarHistorial(); mostrar('historial'); };
+  $('tab-pendientes').onclick = async () => { await pintarPendientes(); mostrar('pendientes'); };
+  $('btn-semanal').onclick = () => elegirSemana();
+  $('btn-recordatorio').onclick = () => activarRecordatorio();
+  $('lista-pend').addEventListener('click', (e) => {
+    const r = e.target.closest('[data-resolver]'); if (r) { resolverPendiente(r.dataset.resolver); return; }
+    const v = e.target.closest('[data-ver]'); if (v) verFoto(v.dataset.ver);
+  });
+  $('lista-res').addEventListener('click', (e) => { const v = e.target.closest('[data-ver]'); if (v) verFoto(v.dataset.ver); });
   $('in-buscar').addEventListener('input', buscar);
   $('btn-det-volver').onclick = async () => { await pintarHistorial(); detalleId = null; mostrar('historial'); };
   $('btn-det-compartir').onclick = async () => {
@@ -2292,6 +2672,7 @@ html.oscuro .ayuda.req{color:#fbbf24}
     if (!(await permisoCarpeta(h, true))) { toast('La app no tiene permiso para la carpeta. Tocá 📁 y elegila otra vez.', 5000); return false; }
     try {
       await subirRecorrido(r, h, (k, n) => toast(`📁 Guardando Turno ${infoTurno(r).nombre}: ${k} de ${n} archivos`, 60000), escribirLocal);
+      try { await subirSemanalSiToca(h, escribirLocal); } catch (e) {}
       r.compartido = Date.now();
       r.local = Date.now();
       await recPut(r);
@@ -2323,6 +2704,7 @@ html.oscuro .ayuda.req{color:#fbbf24}
         const r = await recGet(cola[0]);
         if (r) {
           await subirRecorrido(r, o.carpeta, (k, n) => toast(`☁️ Subiendo Turno ${infoTurno(r).nombre}: ${k} de ${n} archivos`, 60000));
+          try { await subirSemanalSiToca(o.carpeta, subirOD); } catch (e) {}
           r.compartido = Date.now();
           r.onedrive = Date.now();
           await recPut(r);
@@ -2338,7 +2720,7 @@ html.oscuro .ayuda.req{color:#fbbf24}
     } finally { subiendo = false; pintarBotonOD(); }
   }
 
-  window.__lockers = { crearPDF, recTodos, kvGet, crearExcelDia, crearZipDia };
+  window.__lockers = { crearPDF, recTodos, kvGet, crearExcelDia, crearZipDia, crearExcelSemana, pendientesGet, kvSet };
 
   (async () => {
     tic();
